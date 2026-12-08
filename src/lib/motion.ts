@@ -83,6 +83,66 @@ export function scrubOnce(animation: gsap.core.Animation, vars: ScrollTrigger.Va
   return st;
 }
 
+/**
+ * A pinned scene needs a long scroll runway only while it plays. Once it has played and the
+ * reader is past its end, `fold` shrinks it (typically to one screen showing the final frame)
+ * and the scroll position moves up by exactly what was removed, so nothing on screen shifts,
+ * even mid-scroll. Scrolling back up then passes the finished scene once instead of a long
+ * empty pin.
+ *
+ * It folds as soon as the reader heads back up or the scene is fully off screen; when the reader
+ * comes to rest just past the end it waits for `finished()` (the scrub done easing) so the last
+ * frame doesn't jump. Returns a cleanup.
+ */
+export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: () => boolean; fold: () => void }) {
+  let lastY = window.scrollY;
+  let idle = 0;
+  let folded = false;
+  const tryFold = (force = false) => {
+    if (folded) return;
+    const bottom = el.getBoundingClientRect().bottom;
+    if (bottom > window.innerHeight + 1) return;
+    if (!finished() && !force && bottom > 0) return;
+    folded = true;
+    stop();
+    const before = el.offsetHeight;
+    fold();
+    const cut = before - el.offsetHeight;
+    if (cut > 0) {
+      const l = getLenis();
+      if (l) {
+        // Shift both where the smooth scroll is and where it is heading, so momentum carries on.
+        const target = l.targetScroll - cut;
+        l.resize();
+        l.scrollTo(l.animatedScroll - cut, { immediate: true, force: true });
+        if (Math.abs(target - l.animatedScroll) > 1) l.scrollTo(target, { force: true });
+      } else {
+        window.scrollTo(0, window.scrollY - cut);
+      }
+    }
+    ScrollTrigger.refresh();
+  };
+  const settle = () => {
+    tryFold();
+    if (!folded && el.getBoundingClientRect().bottom <= window.innerHeight + 1) idle = window.setTimeout(settle, 120);
+  };
+  const onScroll = () => {
+    const y = window.scrollY;
+    const up = y < lastY - 0.5;
+    lastY = y;
+    tryFold(up);
+    window.clearTimeout(idle);
+    if (!folded) idle = window.setTimeout(settle, 120);
+  };
+  const stop = () => {
+    window.clearTimeout(idle);
+    window.removeEventListener("scroll", onScroll);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  return stop;
+}
+
 /** Smooth scrolling (Lenis) wired into GSAP's ticker so ScrollTrigger stays in sync. */
 export function useSmoothScroll() {
   useEffect(() => {

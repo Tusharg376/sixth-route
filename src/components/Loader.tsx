@@ -14,6 +14,8 @@ import "./loader.css";
  */
 // The opening plays once per browser tab; `?intro` replays it, `?nointro` skips it.
 const SEEN = "sr-intro-seen";
+/** Length along the circle ribbon's shape (COIL_RIBBON.main) at which its outer ring closes. */
+const COIL_RING = 270;
 const seen = () => {
   try {
     return sessionStorage.getItem(SEEN) === "1";
@@ -118,12 +120,27 @@ export function Loader({ onDone }: { onDone: () => void }) {
       const route = ribbon(".ld-rib-route", ".ld-m-route");
       const coil = ribbon(".ld-rib-coil", ".ld-m-coil");
 
+      // When the circle ribbon's head has drawn its outer ring (COIL_RING units into the shape),
+      // the ring is whole and the only thing left outside the circle is its incoming tail. Solve
+      // the head tween's power2.inOut ease for that moment.
+      const ringDone = (() => {
+        const y = Math.min((coil.L + COIL_RING) / coil.total, 1);
+        const p = y < 0.5 ? Math.sqrt(y / 2) : 1 - Math.sqrt((1 - y) / 2);
+        return 1.0 + 1.45 * p;
+      })();
+
       const tl = gsap.timeline({ onComplete: finish });
       tl.to(route.span, { head: route.total, duration: 1.4, ease: "power2.inOut", onUpdate: route.apply }, 0.1)
         .to(route.span, { tail: route.L, duration: 0.9, ease: "power2.inOut", onUpdate: route.apply }, 0.95)
         .to(coil.span, { head: coil.total, duration: 1.45, ease: "power2.inOut", onUpdate: coil.apply }, 1.0)
         .to(coil.span, { tail: coil.L, duration: 0.8, ease: "power2.inOut", onUpdate: coil.apply }, 1.8)
         .to(q(".ld-rib-route.is-base"), { stroke: "#420D0F", duration: 0.7, ease: "power1.inOut" }, 1.75)
+        // The 6 has slid into place (its tail lands at 1.85): close its own clip in from just
+        // outside its ends to the circle's edge, so it never pokes out of the circle.
+        .set(q(".ld-sixclip"), { attr: { r: 62 } }, 1.8)
+        .to(q(".ld-sixclip"), { attr: { r: 50 }, duration: 0.4, ease: "power2.out" }, 1.8)
+        .set(q(".ld-coilclip"), { attr: { r: 72 } }, ringDone)
+        .to(q(".ld-coilclip"), { attr: { r: 50 }, duration: 0.35, ease: "power2.out" }, ringDone)
         .to(q(".ld-rib-shine"), { opacity: 0, duration: 0.5 }, 1.9)
         // Settle: a circular clip tucks the ribbon ends (and the coil's start cap) into the
         // circle, then the exact mark crossfades in as the ribbons fade out — no bumps, no swap.
@@ -177,6 +194,16 @@ export function Loader({ onDone }: { onDone: () => void }) {
             <clipPath id={`${clip}-rib`}>
               <circle className="ld-ribclip" cx="50" cy="50" r="5000" />
             </clipPath>
+            {/* The 6's ribbon runs past the circle (its ends reach r≈60): this tucks it in as
+                soon as it has settled, before the circle finishes building around it. */}
+            <clipPath id={`${clip}-six`}>
+              <circle className="ld-sixclip" cx="50" cy="50" r="5000" />
+            </clipPath>
+            {/* Likewise the circle's ribbon: once its outer ring is drawn, its tail (still
+                running in from the screen edge) and start cap are tucked inside the edge. */}
+            <clipPath id={`${clip}-coil`}>
+              <circle className="ld-coilclip" cx="50" cy="50" r="5000" />
+            </clipPath>
             {/* Measuring paths: lengths of each lead-in and of the shape it settles on. */}
             <path className="ld-m-route-lead" d={ROUTE_RIBBON.lead} />
             <path className="ld-m-route-main" d={ROUTE_RIBBON.main} />
@@ -187,10 +214,14 @@ export function Loader({ onDone }: { onDone: () => void }) {
 
           <g className="ld-ribbons" fill="none" strokeLinecap="round" strokeLinejoin="round" clipPath={`url(#${clip}-rib)`}>
             {/* Circle ribbon sits behind the 6. */}
-            <path className="ld-rib-coil is-base" d={COIL_RIBBON.full} stroke="var(--sr-orange)" strokeWidth={COIL_RIBBON.width} />
-            <path className="ld-rib-coil ld-rib-shine" d={COIL_RIBBON.full} stroke="rgba(255,252,244,.28)" strokeWidth={1.6} />
-            <path className="ld-rib-route is-base" d={ROUTE_RIBBON.full} stroke="#FF8221" strokeWidth={9.5} />
-            <path className="ld-rib-route ld-rib-shine" d={ROUTE_RIBBON.full} stroke="rgba(255,252,244,.55)" strokeWidth={2.2} />
+            <g clipPath={`url(#${clip}-coil)`}>
+              <path className="ld-rib-coil is-base" d={COIL_RIBBON.full} stroke="var(--sr-orange)" strokeWidth={COIL_RIBBON.width} />
+              <path className="ld-rib-coil ld-rib-shine" d={COIL_RIBBON.full} stroke="rgba(255,252,244,.28)" strokeWidth={1.6} />
+            </g>
+            <g clipPath={`url(#${clip}-six)`}>
+              <path className="ld-rib-route is-base" d={ROUTE_RIBBON.full} stroke="#FF8221" strokeWidth={9.5} />
+              <path className="ld-rib-route ld-rib-shine" d={ROUTE_RIBBON.full} stroke="rgba(255,252,244,.55)" strokeWidth={2.2} />
+            </g>
           </g>
 
           <g className="ld-final">

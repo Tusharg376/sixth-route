@@ -57,14 +57,24 @@
 .ns {
   height: 200svh;
 }
+/* Drawn and scrolled past (BrandIntro.tsx): one screen holding the finished map, no runway. */
+.ns.ns--done {
+  height: 100svh;
+}
 .ns__sticky {
   position: sticky;
   top: 0;
   height: 100svh;
+  /* The section is pulled up over the end of About (BrandIntro.tsx): its empty top must not
+     swallow clicks on the About links. */
+  pointer-events: none;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
   align-items: center;
   gap: clamp(24px, 4vw, 64px);
+}
+.ns__sticky > * {
+  pointer-events: auto;
 }
 .ns-copy {
   display: grid;

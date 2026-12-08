@@ -94,7 +94,8 @@
   display: inline-flex;
   white-space: nowrap;
   font-family: var(--font-display);
-  letter-spacing: -0.035em;
+  /* The logo's spacing (brand.css .wordmark). */
+  letter-spacing: 0.01em;
   line-height: 0.86;
   padding-bottom: 0.02em;
   background: linear-gradient(180deg, var(--sr-orange) 8%, rgba(var(--sr-orange-rgb), 0.55) 48%, rgba(var(--sr-orange-rgb), 0) 92%);
@@ -105,6 +106,10 @@
 }
 .footer__word b {
   font-weight: 800;
+}
+/* Space between the X and the T, which otherwise touch at the top (Footer.tsx). */
+.footer__x {
+  margin-right: 0.06em;
 }
 .footer__word i {
   font-style: normal;

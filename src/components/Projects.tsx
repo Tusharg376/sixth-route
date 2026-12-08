@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CONTACT_HREF, PROJECTS, PROJECTS_HEAD } from "../content";
-import { gsap, getLenis, prefersReducedMotion } from "../lib/motion";
+import { gsap, getLenis, prefersReducedMotion, ScrollTrigger } from "../lib/motion";
 import { COMPACT, DESKTOP, PHONE, useMedia } from "../lib/media";
 import { ProjectArt } from "./ProjectArt";
 import { ArrowRight, ArrowUpRight } from "./Icon";
@@ -47,15 +47,19 @@ function ProjectRow({ onOpen }: { onOpen: (i: number) => void }) {
   const pin = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  const trigger = useRef<ScrollTrigger | null>(null);
 
-  // Vertical scroll drives the row of cards sideways (desktop only).
+  // Vertical scroll drives the row of cards sideways (desktop only). The row can also be moved
+  // directly: a sideways swipe or a drag. Both move the page scroll, which the row follows 1:1
+  // (each pixel of scroll inside the pin is a pixel of row), so the two never disagree.
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const mm = gsap.matchMedia();
     mm.add(DESKTOP, () => {
       const t = track.current!;
-      const distance = () => t.scrollWidth - t.parentElement!.clientWidth;
-      gsap.to(t, {
+      const viewport = t.parentElement!;
+      const distance = () => t.scrollWidth - viewport.clientWidth;
+      const tween = gsap.to(t, {
         x: () => -distance(),
         ease: "none",
         scrollTrigger: {
@@ -70,9 +74,97 @@ function ProjectRow({ onOpen }: { onOpen: (i: number) => void }) {
           },
         },
       });
+      const st = tween.scrollTrigger!;
+      trigger.current = st;
+
+      // Scroll the page to `y`, kept inside the pin so a gesture on the row only moves the row.
+      // Immediate: the row's own scrub already eases it, and each event builds on the last.
+      const scrollTo = (y: number) => {
+        const to = gsap.utils.clamp(st.start, st.end, y);
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(to, { immediate: true });
+        else window.scrollTo(0, to);
+      };
+      const current = () => getLenis()?.targetScroll ?? window.scrollY;
+
+      // Trackpad: a sideways swipe over the row moves it (and doesn't trigger browser back/forward).
+      const onWheel = (e: WheelEvent) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        scrollTo(current() + e.deltaX);
+      };
+
+      // Mouse: drag the row. A drag that moves more than a few pixels doesn't open the card.
+      let drag: { id: number; x: number; y: number; moved: boolean } | null = null;
+      const onDown = (e: globalThis.PointerEvent) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        drag = { id: e.pointerId, x: e.clientX, y: current(), moved: false };
+      };
+      const onMove = (e: globalThis.PointerEvent) => {
+        if (drag?.id !== e.pointerId) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 6) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          viewport.setPointerCapture(e.pointerId);
+          viewport.classList.add("is-dragging");
+        }
+        scrollTo(drag.y - dx);
+      };
+      const onUp = (e: globalThis.PointerEvent) => {
+        if (drag?.id !== e.pointerId) return;
+        const moved = drag.moved;
+        drag = null;
+        viewport.classList.remove("is-dragging");
+        if (!moved) return;
+        // Swallow the click that ends the drag.
+        const stop = (c: Event) => {
+          c.stopPropagation();
+          c.preventDefault();
+        };
+        window.addEventListener("click", stop, { capture: true, once: true });
+        window.setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 0);
+      };
+      const noNativeDrag = (e: DragEvent) => e.preventDefault();
+
+      viewport.addEventListener("wheel", onWheel, { passive: false });
+      viewport.addEventListener("pointerdown", onDown);
+      viewport.addEventListener("pointermove", onMove);
+      viewport.addEventListener("pointerup", onUp);
+      viewport.addEventListener("pointercancel", onUp);
+      viewport.addEventListener("dragstart", noNativeDrag);
+      return () => {
+        trigger.current = null;
+        viewport.removeEventListener("wheel", onWheel);
+        viewport.removeEventListener("pointerdown", onDown);
+        viewport.removeEventListener("pointermove", onMove);
+        viewport.removeEventListener("pointerup", onUp);
+        viewport.removeEventListener("pointercancel", onUp);
+        viewport.removeEventListener("dragstart", noNativeDrag);
+      };
     });
     return () => mm.revert();
   }, []);
+
+  // The arrows: step to the previous or next card's left edge.
+  const step = (dir: 1 | -1) => {
+    const t = track.current!;
+    const viewport = t.parentElement!;
+    const cards = Array.from(t.children as HTMLCollectionOf<HTMLElement>);
+    const st = trigger.current;
+    if (!st) {
+      // Not pinned (reduced motion): the row scrolls natively.
+      viewport.scrollBy({ left: dir * (cards[0]?.offsetWidth ?? 300), behavior: "smooth" });
+      return;
+    }
+    const lenis = getLenis();
+    const at = (lenis?.targetScroll ?? window.scrollY) - st.start;
+    const stops = cards.map((c) => Math.min(c.offsetLeft, st.end - st.start));
+    const next = dir > 0 ? stops.find((x) => x > at + 8) : stops.findLast((x) => x < at - 8);
+    const to = st.start + (next ?? (dir > 0 ? st.end - st.start : 0));
+    if (lenis) lenis.scrollTo(to, { duration: 0.9 });
+    else window.scrollTo({ top: to, behavior: "smooth" });
+  };
 
   return (
     <div className="work__pin" ref={pin}>
@@ -108,10 +200,18 @@ function ProjectRow({ onOpen }: { onOpen: (i: number) => void }) {
         </ul>
       </div>
 
-      <div className="wrap work__progress" aria-hidden="true">
-        <span className="work__bar">
+      <div className="wrap work__progress">
+        <span className="work__bar" aria-hidden="true">
           <span ref={bar} />
         </span>
+        <div className="work__nav">
+          <button type="button" className="work__arrow work__arrow--prev" onClick={() => step(-1)} aria-label="Previous project">
+            <ArrowRight />
+          </button>
+          <button type="button" className="work__arrow" onClick={() => step(1)} aria-label="Next project">
+            <ArrowRight />
+          </button>
+        </div>
       </div>
     </div>
   );

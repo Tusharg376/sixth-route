@@ -1,5 +1,17 @@
 /* Route-trail cursor (src/lib/routeCursor.ts, design.md → Cursor). Only a mouse that can hover gets it. */
 @media (hover: hover) and (pointer: fine) {
+  /* Both are manual popovers (top layer, above modal dialogs): undo the UA popover box. */
+  .route-cursor__trail,
+  .route-cursor__head {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
+  }
+  .route-cursor__trail {
+    background: transparent;
+  }
   .route-cursor__trail {
     position: fixed;
     inset: 0;
@@ -11,8 +23,7 @@
 
   .route-cursor__head {
     position: fixed;
-    left: 0;
-    top: 0;
+    inset: 0 auto auto 0;
     z-index: 301;
     width: 12px;
     height: 12px;

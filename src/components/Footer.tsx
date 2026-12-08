@@ -121,7 +121,11 @@ export function Footer() {
 
       <div className="footer__giant" aria-hidden="true">
         <span ref={word} className="footer__word">
-          <b>SIXTH</b>
+          {/* In Montserrat ExtraBold the X's top arm runs into the T's bar at this size; the
+              logo keeps them apart, so the X gets a little room of its own. */}
+          <b>
+            SI<span className="footer__x">X</span>TH
+          </b>
           <i>ROUTE</i>
         </span>
       </div>

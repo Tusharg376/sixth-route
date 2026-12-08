@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { HERO, INTRO, NAME_STORY } from "../content";
 import { Mark } from "../brand/Logo";
 import { LANDSCAPE_PHONE, PHONE, useMedia } from "../lib/media";
-import { gsap, ScrollTrigger, prefersReducedMotion, scrubOnce, useArmed } from "../lib/motion";
+import { foldWhenPast, gsap, ScrollTrigger, prefersReducedMotion, scrubOnce, useArmed } from "../lib/motion";
 import { ArrowRight } from "./Icon";
 import "./intro.css";
 
@@ -48,6 +48,9 @@ const PORTRAIT: Map = {
     "M110 58 C 150 58, 210 86, 250 134 C 300 192, 362 220, 342 290 C 322 356, 242 338, 262 278 C 282 218, 372 256, 362 344 C 354 410, 332 440, 318 468",
   dest: { x: 316, y: 478 },
 };
+/** Space left above the name story's content as it scrolls in, below the About section. */
+const NS_GAP = 40;
+
 const shortName = (label: string) => label.replace(/^The\s+/i, "").replace(/\s+route$/i, "");
 
 function NameStory() {
@@ -60,10 +63,45 @@ function NameStory() {
   const map = phone ? PORTRAIT : LANDSCAPE;
   const { origin, crowd, dest } = map;
 
+  // The pinned map is centred in a full screen, which leaves a screen-tall band of empty cream
+  // above it as it scrolls in. Pull the section up over that band so only a short gap remains
+  // below the About copy; the pinned layout itself is unchanged.
+  useLayoutEffect(() => {
+    const el = root.current!;
+    const sticky = el.firstElementChild as HTMLElement;
+    const section = el.parentElement!;
+    let lead = -1;
+    const fit = () => {
+      // Layout offsets where there are any (the copy may be mid-reveal); the map is an <svg>.
+      const base = sticky.getBoundingClientRect().top;
+      const top = Math.min(
+        ...Array.from(sticky.children, (c) => (c instanceof HTMLElement ? c.offsetTop : c.getBoundingClientRect().top - base)),
+      );
+      const next = Math.max(0, Math.round(top - NS_GAP));
+      if (next === lead) return;
+      const first = lead < 0;
+      lead = next;
+      section.style.marginTop = next ? `${-next}px` : "";
+      if (!first) ScrollTrigger.refresh();
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(sticky);
+    return () => {
+      ro.disconnect();
+      section.style.marginTop = "";
+    };
+  }, [phone, flat]);
+
+  // Once the map has drawn and been scrolled past, its pin runway folds to one screen.
+  const done = useRef(false);
+
   useEffect(() => {
     const el = root.current!;
     const q = gsap.utils.selector(el);
-    if (prefersReducedMotion() || flat || !armed) return;
+    // Phones (portrait or on their side) don't pin, so there is nothing to fold there.
+    el.classList.toggle("ns--done", done.current && !phone && !flat);
+    if (prefersReducedMotion() || flat || !armed || done.current) return;
     const { dest } = phone ? PORTRAIT : LANDSCAPE;
     const ctx = gsap.context(() => {
       // Grey routes draw by real length (no zero-length caps left behind at their ends).
@@ -109,7 +147,21 @@ function NameStory() {
           : { trigger: el, start: "top 55%", end: "bottom bottom" },
       );
       ScrollTrigger.addEventListener("refresh", follow);
+      const stopFold = phone
+        ? () => {}
+        : foldWhenPast(el, {
+            finished: () => tl.progress() >= 1,
+            fold: () => {
+              done.current = true;
+              st.kill();
+              gsap.killTweensOf(tl);
+              tl.progress(1);
+              follow();
+              el.classList.add("ns--done");
+            },
+          });
       return () => {
+        stopFold();
         st.kill();
         ScrollTrigger.removeEventListener("refresh", follow);
       };
