@@ -59,6 +59,25 @@ export function initRouteCursor() {
   head.setAttribute("aria-hidden", "true");
   document.body.append(canvas, head);
 
+  // A modal <dialog> (the case study) renders in the browser's top layer, above any z-index, so
+  // the cursor would vanish behind it. As manual popovers the cursor lives in the top layer too,
+  // and is re-raised above each dialog as it opens (the newest top-layer entry is drawn last).
+  const layered = typeof canvas.showPopover === "function";
+  const raise = () => {
+    for (const el of [canvas, head]) {
+      if (el.matches(":popover-open")) el.hidePopover();
+      el.showPopover();
+    }
+  };
+  if (layered) {
+    canvas.popover = "manual";
+    head.popover = "manual";
+    raise();
+    new MutationObserver((records) => {
+      if (records.some((r) => r.target instanceof HTMLDialogElement && r.target.open)) raise();
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+  }
+
   let width = 0;
   let height = 0;
   const resize = () => {

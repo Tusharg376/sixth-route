@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MANIFESTO, MANIFESTO_SCENE as M } from "../content";
 import { Mark } from "../brand/Logo";
-import { gsap, prefersReducedMotion, scrubOnce, ScrollTrigger, useArmed } from "../lib/motion";
+import { foldWhenPast, gsap, prefersReducedMotion, scrubOnce, ScrollTrigger, useArmed } from "../lib/motion";
 import { LANDSCAPE_PHONE, PHONE, useMedia } from "../lib/media";
 import "./manifesto.css";
 
@@ -161,6 +161,9 @@ function ManifestoScene() {
   // reduced motion) the manifesto is shown as plain lines instead: all of it, nothing hidden.
   const armed = useArmed();
   const reduced = prefersReducedMotion() || !armed;
+  // Once the sequence has played and been scrolled past, the long runway it needed is dead
+  // scroll: the section folds to one screen showing the finale (see the effect below).
+  const done = useRef(false);
 
   // The scene is far taller than the lines: re-measure every scroll trigger below it.
   useLayoutEffect(() => {
@@ -246,7 +249,25 @@ function ManifestoScene() {
         .to(lines[lines.length - 1], { strokeDashoffset: 0, duration: 0.4, ease: "power1.inOut" }, f + 0.3)
         .to(q(".mf-endmark"), { scale: 1, duration: 0.2, ease: "back.out(2)" }, f + 0.66)
         .to({}, { duration: 0.3 });
-      scrubOnce(tl, { trigger: el, start: "top 60%", end: "bottom bottom" }, 0.7);
+      if (done.current) {
+        intro.progress(1);
+        tl.progress(1);
+        return;
+      }
+      const main = scrubOnce(tl, { trigger: el, start: "top 60%", end: "bottom bottom" }, 0.7);
+
+      // The runway folds to one screen (the finale) once the reader is past it.
+      return foldWhenPast(el, {
+        finished: () => tl.progress() >= 1,
+        fold: () => {
+          done.current = true;
+          main.kill();
+          gsap.killTweensOf(tl);
+          intro.progress(1);
+          tl.progress(1);
+          el.classList.add("mf2--done");
+        },
+      });
     }, el);
     return () => ctx.revert();
   }, [paths, reduced]);

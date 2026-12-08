@@ -158,6 +158,11 @@
   filter: drop-shadow(0 0 10px rgba(255, 130, 33, 0.45));
 }
 
+/* Played and scrolled past (Manifesto.tsx): one screen holding the finale, no runway. */
+.mf2.mf2--done {
+  height: 100svh;
+}
+
 /* Reduced motion: the manifesto as plain lines. */
 .mf2--static {
   height: auto;

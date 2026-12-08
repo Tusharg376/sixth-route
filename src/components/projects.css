@@ -178,6 +178,45 @@
   gap: 24px;
   margin-top: clamp(20px, 3svh, 32px);
 }
+.work__nav {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+.work__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line-light);
+  color: var(--sr-night);
+  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.work__arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.work__arrow--prev svg {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .work__arrow:hover {
+    background: var(--sr-orange);
+    box-shadow: none;
+  }
+}
+.work__arrow:focus-visible {
+  background: var(--sr-orange);
+  box-shadow: none;
+}
+/* While the row is being dragged, nothing in it reacts to the pointer. */
+.work__viewport.is-dragging {
+  user-select: none;
+}
+.work__viewport.is-dragging .card {
+  pointer-events: none;
+}
 .work__bar {
   position: relative;
   flex: 1;
@@ -327,7 +366,8 @@
     width: min(78vw, 340px);
     scroll-snap-align: start;
   }
-  .work__bar {
+  .work__bar,
+  .work__nav {
     display: none;
   }
   .case__inner {
@@ -566,5 +606,13 @@
   }
   .wx__list {
     margin-top: 0;
+  }
+}
+
+/* Reduced motion: the row isn't pinned to the scroll, so it scrolls sideways by itself. */
+@media (prefers-reduced-motion: reduce) and (min-width: 1025px) {
+  .work__viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
