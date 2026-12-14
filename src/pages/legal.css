@@ -1,0 +1,329 @@
+/* Legal pages (Privacy Policy, Terms of Service): pages/Legal.tsx. */
+
+/* Title band, in the Contact page's style: night, a soft ember, the title rising in. */
+.lg-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sr-night);
+  color: var(--sr-white);
+  padding: clamp(150px, 20svh, 210px) 0 clamp(64px, 8vw, 110px);
+}
+.lg-hero__ember {
+  position: absolute;
+  z-index: -1;
+  right: -30vmax;
+  top: -40vmax;
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--sr-orange-rgb), 0.24), rgba(var(--sr-orange-rgb), 0));
+}
+.lg-hero__inner .eyebrow {
+  color: var(--muted-dark);
+}
+.lg-hero__title {
+  display: grid;
+  margin-top: 26px;
+  font-size: var(--fs-display);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+.lg-hero__lead {
+  margin-top: 28px;
+  max-width: 54ch;
+  font-size: var(--fs-lead);
+  color: var(--muted-dark);
+}
+.lg-hero__updated {
+  margin-top: 36px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: max(var(--fs-eyebrow), var(--fs-floor));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+}
+.lg-hero__updated strong {
+  color: var(--sr-white);
+  font-weight: 700;
+}
+.lg-in {
+  animation: lg-in 1s var(--ease-out) both;
+  animation-delay: calc(0.1s + var(--d) * 0.1s);
+}
+@keyframes lg-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+/* Index on the left, the document on the right. */
+.lg-main {
+  background: var(--sr-cream);
+  padding-block: clamp(56px, 7vw, 110px) var(--section-y);
+}
+.lg-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 120px);
+  align-items: start;
+}
+.lg-side {
+  position: sticky;
+  top: 112px;
+  display: grid;
+  gap: 18px;
+  max-height: calc(100svh - 136px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.lg-side::-webkit-scrollbar {
+  display: none;
+}
+.lg-side .eyebrow {
+  color: var(--sr-maroon);
+}
+.lg-toc {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-toc a {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 8px 12px;
+  border-left: 2px solid var(--line-light);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--muted-light);
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.lg-toc a span {
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: rgba(var(--sr-night-rgb), 0.4);
+  transition: color var(--dur-fast);
+}
+.lg-toc a.is-active {
+  border-left-color: var(--sr-orange);
+  background: rgba(var(--sr-orange-rgb), 0.08);
+  color: var(--sr-night);
+}
+.lg-toc a.is-active span {
+  color: var(--sr-orange);
+}
+@media (hover: hover) {
+  .lg-toc a:hover {
+    color: var(--sr-night);
+    border-left-color: var(--sr-orange);
+  }
+}
+
+.lg-body {
+  min-width: 0;
+  max-width: 780px;
+}
+.lg-notice {
+  margin-bottom: clamp(40px, 5vw, 64px);
+  padding: 24px 28px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--sr-orange);
+  background: rgba(var(--sr-maroon-rgb), 0.04);
+  box-shadow: inset 0 0 0 1px var(--line-light);
+  color: rgba(var(--sr-night-rgb), 0.78);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.lg-section {
+  padding-bottom: clamp(32px, 4vw, 44px);
+  margin-bottom: clamp(32px, 4vw, 44px);
+  border-bottom: 1px solid var(--line-light);
+}
+/* Native anchor jumps (no smooth scroll: reduced motion) land below the fixed nav. Smooth
+   scroll already offsets for the nav and would add this margin on top. */
+html:not(.lenis) .lg-section {
+  scroll-margin-top: 110px;
+}
+.lg-section__label {
+  margin-bottom: 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: max(var(--fs-eyebrow), var(--fs-floor));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sr-orange);
+}
+.lg-section h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: var(--sr-night);
+}
+.lg-prose {
+  display: grid;
+  gap: 14px;
+  color: var(--muted-light);
+  line-height: 1.7;
+}
+.lg-prose strong {
+  color: var(--sr-night);
+  font-weight: 700;
+}
+.lg-prose ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 22px;
+}
+.lg-prose li::marker {
+  color: var(--sr-orange);
+}
+.lg-sub {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--sr-night);
+}
+.lg-link {
+  color: var(--sr-maroon);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--sr-orange-rgb), 0.7);
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast);
+}
+.lg-link strong {
+  color: inherit;
+}
+@media (hover: hover) {
+  .lg-link:hover {
+    color: var(--sr-orange);
+  }
+}
+
+/* Closing card: night, with the brand's ring motif in the corner. */
+.lg-closing {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin-top: clamp(48px, 6vw, 72px);
+  padding: clamp(32px, 5vw, 56px);
+  border-radius: var(--radius-lg);
+  background: var(--sr-night);
+  color: var(--sr-white);
+}
+.lg-closing::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -90px;
+  top: -110px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--sr-orange-rgb), 0.5);
+  box-shadow:
+    0 0 0 30px rgba(var(--sr-orange-rgb), 0.06),
+    0 0 0 62px rgba(var(--sr-orange-rgb), 0.04);
+}
+.lg-closing .eyebrow {
+  color: var(--muted-dark);
+}
+.lg-closing h2 {
+  display: grid;
+  max-width: 16ch;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.02;
+}
+.lg-closing p:not(.eyebrow) {
+  max-width: 46ch;
+  color: var(--muted-dark);
+}
+.lg-closing .text-link {
+  margin-top: 6px;
+  color: var(--sr-white);
+}
+@media (hover: hover) {
+  .lg-closing .text-link:hover {
+    color: var(--sr-orange);
+  }
+}
+
+/* Phones and tablets: no side index; it folds into a list above the text. */
+.lg-jump {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .lg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lg-side {
+    display: none;
+  }
+  .lg-body {
+    max-width: none;
+  }
+  .lg-jump {
+    display: block;
+    margin-bottom: 32px;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--line-light);
+  }
+  .lg-jump summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0 18px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sr-maroon);
+    list-style: none;
+    cursor: pointer;
+  }
+  .lg-jump summary::-webkit-details-marker {
+    display: none;
+  }
+  .lg-jump summary::after {
+    content: "+";
+    font-size: 1.3rem;
+    line-height: 1;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .lg-jump[open] summary::after {
+    transform: rotate(45deg);
+  }
+  .lg-jump .lg-toc {
+    padding: 0 10px 12px;
+  }
+  .lg-toc a {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+@media (max-width: 600px) {
+  .lg-notice {
+    padding: 20px;
+    font-size: 0.95rem;
+  }
+  html:not(.lenis) .lg-section {
+    scroll-margin-top: 90px;
+  }
+}

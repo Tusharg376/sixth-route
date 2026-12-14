@@ -316,8 +316,8 @@ export const FOOTER = {
     {
       title: "Legal",
       links: [
-        { label: "Privacy Policy", href: "/privacy" }, // TODO: add page
-        { label: "Terms of Service", href: "/terms" }, // TODO: add page
+        { label: "Privacy Policy", href: "/privacy/" },
+        { label: "Terms of Service", href: "/terms/" },
       ],
     },
     {
