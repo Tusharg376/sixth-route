@@ -2,11 +2,10 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CONTACT_HREF, PROJECTS, PROJECTS_HEAD } from "../content";
 import { gsap, getLenis, prefersReducedMotion, ScrollTrigger } from "../lib/motion";
 import { COMPACT, DESKTOP, PHONE, useMedia } from "../lib/media";
-import { ProjectArt } from "./ProjectArt";
+import { ProjectVisual } from "./ProjectVisual";
 import { ArrowRight, ArrowUpRight } from "./Icon";
 import "./projects.css";
 
-const studio = (label: string) => (label === "Studio project" ? "is-studio" : "");
 
 export function Projects() {
   const [active, setActive] = useState<number | null>(null);
@@ -58,7 +57,9 @@ function ProjectRow({ onOpen }: { onOpen: (i: number) => void }) {
     mm.add(DESKTOP, () => {
       const t = track.current!;
       const viewport = t.parentElement!;
-      const distance = () => t.scrollWidth - viewport.clientWidth;
+      // The row starts after the viewport's left padding, so it has that much further to travel
+      // for its last card to reach the right edge.
+      const distance = () => t.scrollWidth - viewport.clientWidth + parseFloat(getComputedStyle(viewport).paddingLeft);
       const tween = gsap.to(t, {
         x: () => -distance(),
         ease: "none",
@@ -176,9 +177,9 @@ function ProjectRow({ onOpen }: { onOpen: (i: number) => void }) {
             <li key={proj.title} className="card">
               <button className="card__hit" onClick={() => onOpen(i)} aria-label={`Open ${proj.title} details`} />
               <div className="card__art">
-                <ProjectArt kind={proj.kind} />
+                <ProjectVisual project={proj} />
               </div>
-              <span className={`card__label ${studio(proj.label)}`}>{proj.label}</span>
+              <span className="card__label is-studio">{proj.label}</span>
               <span className="card__plus" aria-hidden="true" />
               <div className="card__meta">
                 <h3>{proj.title}</h3>
@@ -244,10 +245,10 @@ function ProjectIndex({ onOpen }: { onOpen: (i: number) => void }) {
           <div className="wx__frame">
             {PROJECTS.map((proj, i) => (
               <div key={proj.title} className={`wx__slide ${i === shown ? "is-shown" : ""}`} aria-hidden="true">
-                <ProjectArt kind={proj.kind} />
+                <ProjectVisual project={proj} />
               </div>
             ))}
-            <span className={`card__label ${studio(p.label)}`}>{p.label}</span>
+            <span className="card__label is-studio">{p.label}</span>
             <span className="card__plus" aria-hidden="true" />
             <button className="card__hit" onClick={() => onOpen(shown)} aria-label={`Open ${p.title} details`} />
           </div>
@@ -338,18 +339,20 @@ function CaseDialog({ active, sheet, onClosed }: { active: number | null; sheet:
       }}
       onClick={(e) => e.target === dialog.current && close()}
       aria-labelledby="case-title"
+      // Smooth scrolling is stopped while the dialog is open; this lets the dialog itself scroll.
+      data-lenis-prevent
     >
       {p && (
         <div className="case__inner">
           <div className="case__art" {...grab}>
             {sheet && <span className="case__grab" aria-hidden="true" />}
-            <ProjectArt kind={p.kind} />
+            <ProjectVisual project={p} eager />
           </div>
           <div className="case__body">
             <button className="case__close" onClick={close} aria-label="Close">
               <span aria-hidden="true">×</span>
             </button>
-            <span className={`card__label ${studio(p.label)}`}>{p.label}</span>
+            <span className="card__label is-studio">{p.label}</span>
             <h3 id="case-title">{p.title}</h3>
             <ul className="case__tags">
               {p.disciplines.map((d) => (
@@ -357,19 +360,32 @@ function CaseDialog({ active, sheet, onClosed }: { active: number | null; sheet:
               ))}
             </ul>
             <dl>
-              <dt>The challenge</dt>
+              <dt>The brief</dt>
               <dd>{p.challenge}</dd>
-              <dt>Our approach</dt>
+              <dt>What we built</dt>
               <dd>{p.approach}</dd>
-              <dt>Design decisions</dt>
-              <dd>{p.decisions}</dd>
+              <dt>What we delivered</dt>
+              <dd>
+                <ul className="case__delivered">
+                  {p.delivered.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              </dd>
             </dl>
-            <a href={CONTACT_HREF} className="btn btn--orange" onClick={close}>
-              <span className="btn__label">Start a similar project</span>
-              <span className="btn__dot">
-                <ArrowRight />
-              </span>
-            </a>
+            <div className="case__actions">
+              <a href={CONTACT_HREF} className="btn btn--orange" onClick={close}>
+                <span className="btn__label">Start a similar project</span>
+                <span className="btn__dot">
+                  <ArrowRight />
+                </span>
+              </a>
+              {p.url && (
+                <a className="text-link" href={p.url} target="_blank" rel="noopener">
+                  Visit the live site <ArrowUpRight />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       )}
