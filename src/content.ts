@@ -108,71 +108,130 @@ export const CAPABILITIES_HEAD = {
     "From creative and marketing to technology and strategy, we bring diverse expertise together to solve challenges, seize opportunities, and help businesses move forward.",
 };
 
-export type ProjectArtKind = "identity" | "render" | "campaign" | "web" | "social" | "search";
+/** Client project: work for a client. Studio project: Sixth Route's own work. */
+export type ProjectLabel = "Client project" | "Studio project";
 
-// TODO: replace the concepts with real case studies as they become available.
-export const PROJECTS: {
+export type Project = {
   title: string;
-  kind: ProjectArtKind;
-  label: "Studio project" | "Self-initiated concept";
+  label: ProjectLabel;
   disciplines: string[];
+  /** The brief. */
   challenge: string;
+  /** What we built. */
   approach: string;
-  decisions: string;
-}[] = [
+  /** What we delivered: four short items, so the case study fits without scrolling. */
+  delivered: string[];
+  /**
+   * Real screenshots: public/work/<slug>-desktop.webp and <slug>-phone.webp, shown on the
+   * project's own colour (tint). How they are taken: README.md → "Project screenshots".
+   */
+  shots: { slug: string; tint: string };
+  /** The live site, shown as a link in the case study. Leave out when it isn't public. */
+  url?: string;
+};
+
+// Client work first, then the studio's own. Never say who owns a client project, and give no
+// usage figures (users, clubs, bookings and the like). Clients have agreed to be shown.
+export const PROJECTS: Project[] = [
   {
-    title: "Sixth Route identity",
-    kind: "identity",
+    title: "Scorefast",
+    label: "Client project",
+    disciplines: ["Product design", "Web app", "Realtime"],
+    challenge:
+      "Clubs still score badminton, table tennis and volleyball on flip-cards. They wanted a live scoreboard any phone could run, with no app to install.",
+    approach:
+      "A screen behind the court shows the score, and a QR code hands control to any phone's browser. Every tap is saved on the server, so no point is lost and undo works from any phone.",
+    delivered: [
+      "Live scoreboard for a screen",
+      "Phone remote, no app needed",
+      "Club and tournament tools",
+      "Marketing website",
+    ],
+    shots: { slug: "scorefast", tint: "#0E1A12" },
+    url: "https://www.scorefast.in",
+  },
+  {
+    title: "NextProblems",
+    label: "Client project",
+    disciplines: ["Product design", "AI research", "Web design"],
+    challenge:
+      "AI made building easy, so the hard part is knowing what to build. Builders needed a way to spot the problems that are about to matter.",
+    approach:
+      "AI scans research, policy, funding, builder forums and search trends, and analysts check every lead. Each problem becomes a short brief, scored and written in plain words.",
+    delivered: [
+      "AI research pipeline",
+      "Analyst-checked briefs",
+      "Problem scoring system",
+      "Website and problem library",
+    ],
+    shots: { slug: "nextproblems", tint: "#272B5E" },
+    url: "https://nextproblems.com",
+  },
+  {
+    title: "Westcoast Accounting",
+    label: "Client project",
+    disciplines: ["Web design", "3D & interaction", "Web development"],
+    challenge:
+      "An accounting firm in Surrey, BC wanted a website that stood apart from look-alike competitors, with an inquiry form always within reach.",
+    approach:
+      "One idea, order from chaos: a desk of loose receipts that files itself into labelled folders as you scroll. Fast pages, plain words, and an inquiry form that emails the firm directly.",
+    delivered: [
+      "Website design and build",
+      "Interactive 3D hero",
+      "Spam-protected inquiry form",
+      "Domain, hosting and email",
+    ],
+    shots: { slug: "westcoast", tint: "#FFE14A" },
+    url: "https://www.westcoastaccounting.ca",
+  },
+  {
+    title: "Sangam Wellness & Yoga",
+    label: "Client project",
+    disciplines: ["Web design", "Online booking", "English & Hindi"],
+    challenge:
+      "A yoga and wellness centre needed a website that sells its retreats and takes bookings, in both English and Hindi.",
+    approach:
+      "A retreat-first site with programme pages, upcoming dates, a booking pop-up and workshop videos. Every page works in English and Hindi, and visitors switch without losing their place.",
+    delivered: [
+      "Website in English and Hindi",
+      "Retreat and programme pages",
+      "Online booking and enquiries",
+      "Workshop video gallery",
+    ],
+    shots: { slug: "sangam", tint: "#1B3A2A" },
+    // No link until the site moves to its own domain: the client will supply it. Don't link the temporary address.
+  },
+  {
+    title: "LogiqAI",
+    label: "Client project",
+    disciplines: ["Algo trading", "AI", "Web app"],
+    challenge:
+      "A client wanted a private algo-trading platform, built for his own use, that brings research, decisions and trades into one place.",
+    approach:
+      "We designed and built the whole platform: AI-assisted market analysis, a calm dashboard that shows only what needs attention, and a practice mode to test ideas first.",
+    delivered: [
+      "Algo-trading platform",
+      "AI-assisted analysis",
+      "Trading dashboard",
+      "Practice trading mode",
+    ],
+    shots: { slug: "logiqai", tint: "#0B1B3F" },
+  },
+  {
+    title: "Sixth Route brand & website",
     label: "Studio project",
-    disciplines: ["Branding", "Visual identity", "Art direction"],
-    challenge: "Give a multidisciplinary studio one mark that can carry creative, marketing and technology work without favouring any of them.",
-    approach: "We started from a single idea — a route that bends away from the obvious — and drew it as one continuous line that resolves into a 6.",
-    decisions: "A warm orange for energy, a deep maroon for depth, a heavy/light wordmark pairing, and a glow reserved for dark surfaces.",
-  },
-  {
-    title: "Ember product renders",
-    kind: "render",
-    label: "Self-initiated concept",
-    disciplines: ["3D & Visualization", "CGI", "Lighting"],
-    challenge: "Show how 3D visualization can sell a product before a single prototype exists.",
-    approach: "Studio-lit CGI scenes with glossy materials, built so every angle and colourway can be re-rendered on demand.",
-    decisions: "One light source, warm rim light and a dark set so the form does the talking.",
-  },
-  {
-    title: "Beyond the Obvious campaign",
-    kind: "campaign",
-    label: "Self-initiated concept",
-    disciplines: ["Campaigns", "Copywriting", "Out-of-home"],
-    challenge: "Launch a brand line that has to work on a billboard, a story and a search ad at once.",
-    approach: "A typographic system that scales from a 48-sheet poster to a 9:16 frame without losing the idea.",
-    decisions: "Big type, one accent colour, and copy that asks a question instead of making a claim.",
-  },
-  {
-    title: "Atlas studio website",
-    kind: "web",
-    label: "Self-initiated concept",
-    disciplines: ["UI/UX", "Web development", "SEO foundations"],
-    challenge: "Make a services-heavy website feel simple to navigate.",
-    approach: "Task-led navigation, a component library, and pages written around the questions visitors actually ask.",
-    decisions: "Generous type, clear hierarchy and performance budgets set before design started.",
-  },
-  {
-    title: "Daybreak social system",
-    kind: "social",
-    label: "Self-initiated concept",
-    disciplines: ["Social media", "Content", "Templates"],
-    challenge: "Keep a high-volume content calendar on brand across five platforms.",
-    approach: "A modular template kit and a monthly content plan the in-house team can run with.",
-    decisions: "Platform-native ratios, motion-first stories and a recognisable colour block.",
-  },
-  {
-    title: "Signal search visibility",
-    kind: "search",
-    label: "Self-initiated concept",
-    disciplines: ["SEO", "AEO", "Analytics"],
-    challenge: "Be the answer when customers search — and when they ask an AI assistant.",
-    approach: "Technical fixes, structured content and answer-ready pages, measured against a clear baseline.",
-    decisions: "Write for people first, mark up for machines second, and report on what actually moves.",
+    disciplines: ["Brand identity", "Web design", "3D & motion"],
+    challenge:
+      "Our own brand had to hold creative, marketing and technology under one roof, and our website had to prove it rather than claim it.",
+    approach:
+      "One idea runs through it all: a route that bends away from the obvious and becomes a 6. It is the logo, the opening animation, the 3D hero and Route, our mascot.",
+    delivered: [
+      "Logo, mark and wordmark",
+      "Brand design system",
+      "Website design and build",
+      "Animation and mascot",
+    ],
+    shots: { slug: "sixthroute", tint: "#420D0F" },
   },
 ];
 
@@ -226,7 +285,7 @@ export const PROOF = {
   headline: "The Work Speaks for Itself.",
   body: "Explore how we approach creative challenges, connect disciplines, and turn ideas into considered solutions.",
   items: [
-    { title: "Selected projects", body: "Real work and clearly labelled self-initiated concepts.", href: "#work", icon: "squares" as IconName },
+    { title: "Selected projects", body: "Client work we have designed, built and launched.", href: "#work", icon: "squares" as IconName },
     { title: "Behind the work", body: "The challenge, approach, and design decisions behind each project.", href: "#work", icon: "spark" as IconName },
     { title: "Our capabilities", body: "Relevant examples of design, marketing, content, and technology work.", href: "#services", icon: "layers" as IconName },
   ],

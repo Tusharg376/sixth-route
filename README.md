@@ -99,11 +99,22 @@ Process (sticky staircase) · The Work Speaks for Itself · FAQ · Final CTA (Th
 
 ## Before launch
 
-- Replace the five project concepts in `PROJECTS` (content.ts) with real case studies and imagery.
-  The first card (the Sixth Route identity) is the studio's own work; the rest are labelled
-  "Self-initiated concept" as the brief requires.
+- When Sangam moves to its own domain, add it as that project's `url` in content.ts (until then
+  the case study has no link, on purpose).
 - Confirm the "Why Sixth Route" name story copy with the client.
 - Confirm the social profile URLs and Resend delivery settings. The public contact email is
   `EMAIL` in content.ts (`contact@sixthroute.com`).
 - Build the Privacy Policy and Terms of Service pages (footer links point at `/privacy`, `/terms`).
 - Fonts load from Google Fonts; self-host them if offline/privacy requirements apply.
+
+## Project screenshots
+
+The Work cards show real screenshots from `public/work/`: `<slug>-desktop.webp` (1440×900 at 1.5×,
+resized to 1600 wide) and `<slug>-phone.webp` (390×844 at 2×, resized to 720 wide), taken from
+each live site's home page with Playwright after a 6-second settle. Before each shot, text that
+must not appear is hidden on the page: on Sangam, every line that names the city (hero line and
+top bar) and the practitioner, workshop and retreat counts; on LogiqAI, the scanning description, the stats row and the feature chips.
+The Sixth Route studio card is the exception: its desktop shot is the 404 page (with the mascot)
+and its phone shot is the services wheel on the home page, both from www.sixthroute.com, taken
+with software WebGL turned on (`--use-angle=swiftshader`).
+Re-shoot them when a site changes, and keep the same file names.

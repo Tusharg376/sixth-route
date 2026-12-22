@@ -170,6 +170,14 @@
 }
 .card__end .btn {
   align-self: flex-start;
+  max-width: 100%;
+}
+/* Short screens make the cards narrow: keep the end card wide enough for its button. */
+.card--end {
+  min-width: 290px;
+}
+.card__end {
+  padding: clamp(20px, 2.4vw, 28px);
 }
 
 .work__progress {
@@ -276,7 +284,7 @@
   position: relative;
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 16px;
   padding: clamp(28px, 4vw, 56px);
 }
 .case__body .card__label {
@@ -325,6 +333,12 @@
 }
 .case .btn {
   justify-self: start;
+}
+.case__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
   margin-top: 8px;
 }
 .case__close {
@@ -614,5 +628,152 @@
   .work__viewport {
     overflow-x: auto;
     scrollbar-width: none;
+  }
+}
+
+/* ---------- Real screenshots (ProjectVisual) ----------
+   Desktop in a browser window, phone in front, on the project's own colour. Sized from the box
+   it sits in, so one layout fits the tall card, the index preview and the case study. */
+.shot {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 85% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%),
+    var(--tint);
+}
+.shot figure {
+  position: absolute;
+  margin: 0;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shot__desk {
+  left: 18cqw;
+  top: max(64px, 14cqh);
+  width: max(150cqw, 112cqh);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 30px 60px -24px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.shot__bar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 18px;
+  padding-inline: 10px;
+  background: #ECEDF0;
+}
+.shot__bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+}
+.shot__phone {
+  left: 7cqw;
+  top: max(110px, 24cqh);
+  width: min(46cqw, 34cqh);
+  padding: 5px;
+  border-radius: 28px;
+  background: #0C0C0E;
+  box-shadow:
+    0 40px 70px -24px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.shot__phone img {
+  border-radius: 23px;
+}
+
+.case__delivered {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 20px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.case__delivered li {
+  position: relative;
+  padding-left: 22px;
+}
+.case__delivered li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sr-orange);
+}
+
+/* Desktop: the case study fits the window without scrolling. Type, spacing and buttons are sized
+   from the window height, the text column gets the larger share, and each case study is kept to
+   two short paragraphs and four deliverables (see PROJECTS in content.ts). */
+@media (min-width: 1025px) {
+  .case {
+    width: min(1180px, calc(100vw - 32px));
+  }
+  .case[open] {
+    display: flex;
+    overflow: hidden;
+  }
+  .case__inner {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  }
+  .case__art {
+    min-height: min(520px, calc(100dvh - 48px));
+  }
+  .case__body {
+    max-height: calc(100dvh - 48px);
+    padding: clamp(14px, 3.6vh, 52px) clamp(26px, 3.4vw, 56px);
+    gap: clamp(6px, 1.6vh, 16px);
+    align-content: safe center;
+    /* Safety net for very short windows only: no visible scrollbar. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .case__body::-webkit-scrollbar {
+    display: none;
+  }
+  .case__body h3 {
+    font-size: clamp(1.5rem, min(2.5vw, 5vh), 2.6rem);
+    padding-right: 48px;
+  }
+  .case__tags li {
+    padding-block: clamp(3px, 0.6vh, 6px);
+  }
+  .case dl {
+    margin: 0;
+    gap: clamp(2px, 0.5vh, 6px);
+  }
+  .case dt {
+    margin-top: clamp(2px, 1.2vh, 12px);
+  }
+  .case dd {
+    font-size: clamp(0.88rem, 2.05vh, 1.02rem);
+    line-height: 1.5;
+  }
+  .case__actions {
+    margin-top: clamp(2px, 0.8vh, 8px);
+  }
+  .case__actions .btn {
+    --dot: clamp(34px, 5vh, 44px);
+    height: clamp(44px, 6.4vh, 56px);
+  }
+  .case__delivered {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2px, 0.6vh, 6px) 20px;
   }
 }
