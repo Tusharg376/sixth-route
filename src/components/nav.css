@@ -49,11 +49,11 @@
 
 .nav__links {
   display: flex;
-  gap: clamp(16px, 2.4vw, 36px);
+  gap: clamp(16px, 2.6vw, 42px);
   margin-inline: auto;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: 0.94rem;
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.8s var(--ease-out) 0.25s, transform 0.8s var(--ease-out) 0.25s, color var(--dur-base);
@@ -81,7 +81,7 @@
   }
 }
 .nav--dark .nav__links {
-  color: rgba(var(--sr-white-rgb), 0.82);
+  color: var(--sr-white);
 }
 .nav--light .nav__links {
   color: var(--sr-night);

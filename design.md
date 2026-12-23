@@ -177,11 +177,15 @@ Signature animations (desktop; on phones and tablets several take a different fo
    clips its stroke), the exact mark crossfades in and glows, the wordmark rises, and the lockup
    FLIPs to the top-left nav slot as the night curtain dissolves. Edges are computed from the
    viewport, so this works on any screen. Geometry: `src/brand/ribbons.ts`.
-2. **Hero 3D mark + silk ribbons (no orbit rings — the logo has none).** The mark is a real 3D
-   sphere with the route as a raised maroon ribbon on its surface; it spins into alignment, tilts
-   toward the cursor and turns with scroll. Behind it, two glossy silk ribbons (one wide and deep,
-   one narrow and bright) flow across the full width inside the sphere's band, growing in from the
-   left to continue the opening ribbon. They never sit behind the headline. `src/three/SilkRibbon.tsx`.
+2. **Hero silk ribbon.** Two halves of one ribbon frame the headline: a maroon wave from the left edge
+   that thins into a glowing edge, and a loop on the right that turns from maroon to lit orange, pinches
+   and trails off behind the copy. It unrolls once when the opening hands over (2.8s), then drifts in
+   one slow swell (cycles of about 15–22s) while a soft sheen travels along it. It is drawn as folded surfaces
+   traced from the approved artwork: outlines in `src/ribbon/shape.ts`, colours sampled from the same
+   artwork in `src/ribbon/shades.ts`, a small WebGL2 renderer in `src/ribbon/renderer.ts`, and its
+   placement on the page in `src/components/HeroRibbon.tsx`. It stops while off screen; with reduced
+   motion it is a still. Below 1280px, where the copy reaches
+   over the orange tail, the tail is dimmed so the words stay clear.
 3. **Manifesto as linked pairs.** A pinned scene: the premise "What if we took a different route?"
    comes up as the section slides in (once about a quarter of it is on screen), the first pair is
    already drawing by the time it pins, so it never opens on a blank screen, and the premise stays
@@ -221,8 +225,7 @@ scroll-scrubbing.
   scrubbed scene uses `scrubOnce`, which follows the scroll forward only (scrolling up leaves it
   where it got to; landing past it jumps to its finished state). That includes the pinned manifesto
   and the process route.
-- Not covered, because they are controls rather than entrances: the hero sphere's scroll turn, the
-  projects row and its preview, the dial, and the nav and thumb-CTA states.
+- Not covered, because they are controls rather than entrances: the projects row and its preview, the dial, and the nav and thumb-CTA states.
 
 **Pinned scroll budget.** A pinned scene costs scroll the visitor has to cover, so each is kept
 short. The Manifesto is 44svh per beat plus one screen (40svh on tablets), the name story is
@@ -309,7 +312,7 @@ different form. (The working plan and its history: `docs/mobile-plan.md`.)
 | Tablet | 601–1024px | The touch modules: project index (preview and list side by side), route timeline, wheel. About and Proof keep two columns, the Sixthroute difference three. |
 | Desktop | `(min-width: 1025px)` | The layouts described in §7. |
 | Touch | `(hover: none)` | Press states and 44px tap areas, at any width. |
-| Phone on its side | `(orientation: landscape) and (max-height: 500px) and (hover: none)` | No pins: the hero sits side by side, the name-story map is shown fully drawn, the manifesto is the list. |
+| Phone on its side | `(orientation: landscape) and (max-height: 500px) and (hover: none)` | No pins: the name-story map is shown fully drawn, the manifesto is the list. |
 
 CSS can't read custom properties inside `@media`, so stylesheets repeat these exact values. In
 code, use `src/lib/media.ts`: `PHONE`, `COMPACT` (≤ 1024px), `DESKTOP`, `TOUCH`, `LANDSCAPE_PHONE`
@@ -336,7 +339,7 @@ changes *layout* stays in CSS.
 - Hover effects live inside `@media (hover: hover)`. Touch gets the same effect on `:active` while
   the finger is down: the button fill, the card "+", proof rows. iOS only applies `:active` once a
   touch listener exists, so `src/mount.tsx` registers an empty one.
-- Effects that follow the cursor ignore touch pointers. For example, the hero tilt would otherwise
+- Effects that follow the cursor ignore touch pointers. For example, a pointer tilt would otherwise
   freeze wherever the last tap landed.
 - **Thumb CTA** (`ThumbCta`, phones, home page): a floating orange "Start a Project" pill at the
   bottom centre. It steps aside whenever another contact CTA is visible
@@ -372,7 +375,7 @@ CTA, then the email and social pills.
 | Module | On a phone | Tablet / on its side |
 | --- | --- | --- |
 | Opening | Same ribbon sequence. The mark draws at 40% of the screen width (30% of the shorter side on desktop), "Tap to skip", runs 12% faster. Plays once per tab on every device (`?intro` replays it, `?nointro` skips it). | Same as desktop. |
-| Hero | A poster that fits exactly one screen: headline, sphere and "It creates one." as one centred stack (the sphere is a square up to 76vw that shrinks first on short screens), one CTA, "Explore our work" as a quiet text cue. The intro paragraph moves into the About fold. **Drag sideways to spin the sphere**; it coasts, then eases round so the 6 faces front. | On its side: headline on the left, sphere on the right. |
+| Hero | One centred stack: eyebrow, headline, intro line, one CTA, "Explore our work" as a quiet text cue. The ribbon's loop hangs above the copy, between the nav and the eyebrow, and the wave runs along the bottom edge; both shrink on short screens. | Same as desktop, with the ribbon's tail dimmed. |
 | About | Headline and lead. The rest ("More about how we work") opens in a fold that also holds the hero's intro line. | Two columns on tablets. |
 | Name story | The copy is shown in full. A **portrait map** (viewBox 400×660): the brief at the top, five grey routes falling to "Somewhere crowded", the orange sixth route breaking right, looping and landing on the mark. Each route carries one word (SAFE, FAMILIAR…) on the line with a cream halo. **No pin**: the map draws as it scrolls up the screen. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
 | Manifesto | **The reroute list.** All six pairs in one list; each one reroutes (first word in, the route underlines it, U-turns at the edge, underlines the second) as it moves up the screen, and stays. The question sticks only while the pairs scroll, with a night strip above it so passed rows never show through the see-through nav bar. The finale's underline ends on the glowing mark. | Tablet: the pinned scene. On its side: the list, nothing sticky. |
@@ -392,14 +395,11 @@ shown, every timeline node is lit.
 
 ### Performance budget (phones)
 
-- **Hero scene:** pixel ratio ≤ 1.5 (1.8 on desktop), one silk ribbon instead of two, mesh 160×12
-  (desktop 360×20), 80 dust points (desktop 220).
+- **Hero ribbon:** one static mesh moved in the vertex shader, two draw calls a frame, no Three.js. Pixel
+  ratio ≤ 1.75 (2 on desktop).
 - **ThreeUI effects** mount only while near the viewport (`BrandTint`). The constellation is replaced
   by `StarMap` on phones.
-- **Low power** (data saver, a reported `deviceMemory` ≤ 4 GB, or no WebGL): the hero shows
-  `public/hero-sphere.webp`, a still of the sphere, instead of the 3D scene. `?poster` forces it for
-  testing. If the sphere's look changes, re-render the still from the live scene: ribbons and dust
-  hidden, transparent background, cropped square, 640px WebP.
+- **No WebGL2:** the hero shows its copy on plain night; the ribbon is decoration only.
 
 ### Testing on phones
 
@@ -435,7 +435,7 @@ manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ide
 - Pages: `src/pages/` (`Home`, `Contact`, `NotFound`); form `src/components/BriefForm.tsx`;
   mascot `src/components/Mascot.tsx`.
 - Cursor: `src/lib/routeCursor.ts` (mounted from `src/mount.tsx`) and `src/styles/cursor.css`.
-- Phone-only pieces: `ThumbCta.tsx` (thumb button), `StarMap.tsx` (static constellation),
-  `public/hero-sphere.webp` (low-power still). Phone and tablet module variants live beside their
+- Phone-only pieces: `ThumbCta.tsx` (thumb button), `StarMap.tsx` (static constellation).
+  Phone and tablet module variants live beside their
   desktop versions in the same file (`ManifestoList`, `ProjectIndex`, `ProcessTimeline`, the wheel in
   `Capabilities`, the portrait map in `BrandIntro`).

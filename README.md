@@ -1,11 +1,11 @@
 # Sixth Route — landing page
 
-Vite + React + TypeScript. 3D hero in Three.js (React Three Fiber), scroll motion with GSAP
+Vite + React + TypeScript. WebGL ribbon hero, scroll motion with GSAP
 ScrollTrigger + Lenis, and two [ThreeUI](https://threeui.com) effects recoloured to the brand.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173  (?nointro skips the opening, ?intro replays it, ?poster shows the low-power hero)
+npm run dev      # http://localhost:5173  (?nointro skips the opening, ?intro replays it)
 npm run build    # production build in dist/
 ```
 
@@ -87,7 +87,8 @@ real phone). Read it before changing anything visual.
 | `src/content.ts` | Every word on the page, from the client brief. Edit copy here. |
 | `src/styles/tokens.css` | Design tokens (matches design.md). |
 | `src/brand/` | Logo geometry traced from the Figma master, `Mark` / `Wordmark` / `Lockup`. |
-| `src/three/` | Hero scene: the mark as a sphere with the route ribbon, plus silk ribbons (`SilkRibbon.tsx`). |
+| `src/ribbon/` | The hero's silk ribbon: traced outlines, sampled colours, WebGL2 renderer. |
+| `src/three/` | Earlier hero scene (not currently used): the mark as a sphere with the route ribbon, plus silk ribbons (`SilkRibbon.tsx`). |
 | `src/components/Loader.tsx` | Opening ribbon sequence (`src/brand/ribbons.ts`) → logo flies to the nav. |
 | `src/components/*` | One component + stylesheet per section (phone/tablet variants live in the same file). |
 | `src/lib/media.ts` | Layout tiers (`PHONE`, `COMPACT`, `DESKTOP`, `TOUCH`, `LANDSCAPE_PHONE`), `useMedia`, low-power check. |
