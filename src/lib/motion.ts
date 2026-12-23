@@ -105,19 +105,26 @@ export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: ()
     if (!finished() && !force && bottom > 0) return;
     folded = true;
     stop();
+    // Read the scroll position before folding. Browsers with scroll anchoring (Chrome, Firefox)
+    // may move the page by the removed height themselves as soon as the new layout is measured;
+    // working from a position read after that would take the height off twice and throw the
+    // reader back up the page.
+    const l = getLenis();
+    const from = window.scrollY;
+    const heading = l?.targetScroll ?? from;
     const before = el.offsetHeight;
     fold();
     const cut = before - el.offsetHeight;
     if (cut > 0) {
-      const l = getLenis();
+      const to = Math.max(0, from - cut);
       if (l) {
         // Shift both where the smooth scroll is and where it is heading, so momentum carries on.
-        const target = l.targetScroll - cut;
-        l.resize();
-        l.scrollTo(l.animatedScroll - cut, { immediate: true, force: true });
-        if (Math.abs(target - l.animatedScroll) > 1) l.scrollTo(target, { force: true });
+        // Only the page size is re-measured: l.resize() would also adopt the browser's position.
+        l.dimensions.resize();
+        l.scrollTo(to, { immediate: true, force: true });
+        if (Math.abs(heading - from) > 1) l.scrollTo(heading - cut, { force: true });
       } else {
-        window.scrollTo(0, window.scrollY - cut);
+        window.scrollTo(0, to);
       }
     }
     ScrollTrigger.refresh();
