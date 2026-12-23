@@ -1,10 +1,12 @@
 import { CONTACT_HREF, HERO } from "../content";
+import { HeroRibbon } from "./HeroRibbon";
 import { ArrowRight, ArrowUpRight } from "./Icon";
 import "./hero.css";
 
-export function Hero(_props: { ready: boolean }) {
+export function Hero({ ready }: { ready: boolean }) {
   return (
     <section id="top" className="hero on-dark" data-nav="dark">
+      <HeroRibbon ready={ready} />
       <div className="hero__inner wrap">
         <p className="hero__eyebrow">{HERO.eyebrow}</p>
         <h1 className="hero__title">
