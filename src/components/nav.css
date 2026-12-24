@@ -270,3 +270,14 @@
     color: var(--sr-orange);
   }
 }
+
+/* Phones: the bar covers a good part of the screen's width, and copy scrolling past right behind the
+   logo is hard to read through, blurred or not (some phone browsers skip the blur). */
+@media (max-width: 600px) {
+  .nav--dark.is-scrolled .nav__bar::before {
+    background: rgba(var(--sr-night-rgb), 0.94);
+  }
+  .nav--light.is-scrolled .nav__bar::before {
+    background: rgba(255, 252, 244, 0.96);
+  }
+}

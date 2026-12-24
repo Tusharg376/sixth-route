@@ -21,11 +21,9 @@ function link(from: Box, to: Box, maxX: number) {
 }
 
 export function Manifesto() {
-  // Phones, upright or on their side, get the list; a pinned scene needs a taller screen.
-  const phone = useMedia(PHONE);
+  // A phone on its side is too short for a pinned scene, so it gets the list instead.
   const sideways = useMedia(LANDSCAPE_PHONE);
-  const list = phone || sideways;
-  return list && !prefersReducedMotion() ? <ManifestoList /> : <ManifestoScene />;
+  return sideways && !prefersReducedMotion() ? <ManifestoList /> : <ManifestoScene />;
 }
 
 /** Layout offset of `el` inside `root` (not its on-screen box, so transforms never skew it). */
@@ -43,9 +41,9 @@ function boxIn(root: HTMLElement, el: Element | null): Box {
 }
 
 /**
- * Phones: the manifesto as one list instead of six pinned slides. The question stays pinned at
- * the top; each pair reroutes as it scrolls up the screen (first word in, the route underlines
- * it, U-turns at the edge, underlines the second), and every pair stays, so it reads as a whole.
+ * A phone on its side: the manifesto as one list instead of six pinned slides. Each pair reroutes
+ * as it scrolls up the screen (first word in, the route underlines it, U-turns at the edge,
+ * underlines the second), and every pair stays, so it reads as a whole.
  */
 function ManifestoList() {
   const root = useRef<HTMLElement>(null);
@@ -152,8 +150,9 @@ function ManifestoList() {
   );
 }
 
-/** Desktop and tablet: the pinned sequence of reroutes. */
+/** The pinned sequence of reroutes, one pair at a time, on every upright screen. */
 function ManifestoScene() {
+  const phone = useMedia(PHONE);
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [paths, setPaths] = useState<{ pairs: string[]; future: string; end: { x: number; y: number } } | null>(null);
@@ -192,15 +191,16 @@ function ManifestoScene() {
       const pairs = Array.from(st.querySelectorAll(".mf-pair")).map((p) => link(box(p.querySelector(".mf-from")), box(p.querySelector(".mf-to")), base.width - 8));
       const fut = box(st.querySelector(".mf-create"));
       const ys = fut.y + fut.h * 0.98;
-      const endX = Math.min(base.width - 60, fut.x + fut.w + 220);
-      setPaths({ pairs, future: `M${fut.x} ${ys}L${endX - 46} ${ys}`, end: { x: endX, y: ys } });
+      // On a phone the line ends on a smaller mark at the edge of the copy.
+      const endX = Math.min(base.width - (phone ? 46 : 60), fut.x + fut.w + 220);
+      setPaths({ pairs, future: `M${fut.x} ${ys}L${endX - (phone ? 32 : 46)} ${ys}`, end: { x: endX, y: ys } });
     };
     measure();
     document.fonts?.ready.then(measure);
     const ro = new ResizeObserver(measure);
     ro.observe(st);
     return () => ro.disconnect();
-  }, [reduced]);
+  }, [reduced, phone]);
 
   // One scrubbed timeline: each pair is one beat, then the finale.
   useEffect(() => {
@@ -236,7 +236,8 @@ function ManifestoScene() {
         const pq = gsap.utils.selector(pair);
         const line = lines[i];
         tl.set(pair, { autoAlpha: 1 }, t)
-          .set(q(".mf-count b"), { textContent: String(i + 1).padStart(2, "0") }, t)
+          // Not a tween: GSAP reads "02" as a number and drops the zero. The scene only plays forward.
+          .call(() => void (q(".mf-count b")[0].textContent = String(i + 1).padStart(2, "0")), [], t)
           .to(pq(".mf-from"), { yPercent: 0, opacity: 1, duration: 0.18 }, t)
           .to(line, { strokeDashoffset: 0, duration: 0.42, ease: "power1.inOut" }, t + 0.16)
           .to(pq(".mf-to"), { yPercent: 0, opacity: 1, duration: 0.2 }, t + 0.42)
@@ -274,7 +275,7 @@ function ManifestoScene() {
 
   if (reduced) {
     return (
-      <section className="mf2 mf2--static on-dark" data-nav="dark" aria-label="Manifesto">
+      <section className="mf2 mf2--static on-dark" data-nav="dark" data-thumb-clear aria-label="Manifesto">
         <div className="wrap">
           {MANIFESTO.map((l) => (
             <p key={l}>{l}</p>
@@ -284,8 +285,9 @@ function ManifestoScene() {
     );
   }
 
+  const mark = phone ? 44 : 60;
   return (
-    <section className="mf2 on-dark" data-nav="dark" ref={root} style={{ ["--beats" as string]: M.pairs.length + 2 }}>
+    <section className="mf2 on-dark" data-nav="dark" data-thumb-clear ref={root} style={{ ["--beats" as string]: M.pairs.length + 2 }}>
       <p className="sr-only">{MANIFESTO.join(" ")}</p>
       <div className="mf2__sticky" aria-hidden="true">
         <div className="mf2__stage wrap" ref={stage}>
@@ -325,7 +327,7 @@ function ManifestoScene() {
             {paths && <path className="mf-line mf-line--future" d={paths.future} />}
             {paths && (
               <g className="mf-endmark" style={{ transformOrigin: `${paths.end.x}px ${paths.end.y}px` }}>
-                <svg x={paths.end.x - 30} y={paths.end.y - 30} width={60} height={60} viewBox="0 0 100 100" overflow="visible">
+                <svg x={paths.end.x - mark / 2} y={paths.end.y - mark / 2} width={mark} height={mark} viewBox="0 0 100 100" overflow="visible">
                   <Mark size={100} glow />
                 </svg>
               </g>

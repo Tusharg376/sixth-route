@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { matches, TOUCH } from "./media";
 
 gsap.registerPlugin(ScrollTrigger);
 // Phones show and hide the address bar while scrolling; don't re-measure every pin for that.
@@ -93,11 +94,16 @@ export function scrubOnce(animation: gsap.core.Animation, vars: ScrollTrigger.Va
  * It folds as soon as the reader heads back up or the scene is fully off screen; when the reader
  * comes to rest just past the end it waits for `finished()` (the scrub done easing) so the last
  * frame doesn't jump. Returns a cleanup.
+ *
+ * On touch screens it only ever folds at rest, with no finger down: moving the page during a
+ * native fling would cut the fling short (iOS) or land a frame late.
  */
 export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: () => boolean; fold: () => void }) {
   let lastY = window.scrollY;
   let idle = 0;
   let folded = false;
+  const touch = matches(TOUCH);
+  let held = false;
   const tryFold = (force = false) => {
     if (folded) return;
     const bottom = el.getBoundingClientRect().bottom;
@@ -132,22 +138,28 @@ export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: ()
     ScrollTrigger.refresh();
   };
   const settle = () => {
-    tryFold();
+    if (!held) tryFold();
     if (!folded && el.getBoundingClientRect().bottom <= window.innerHeight + 1) idle = window.setTimeout(settle, 120);
   };
   const onScroll = () => {
     const y = window.scrollY;
     const up = y < lastY - 0.5;
     lastY = y;
-    tryFold(up);
+    if (!touch) tryFold(up);
     window.clearTimeout(idle);
     if (!folded) idle = window.setTimeout(settle, 120);
   };
+  const onTouch = (e: TouchEvent) => {
+    held = e.touches.length > 0;
+  };
+  const touches = ["touchstart", "touchend", "touchcancel"] as const;
   const stop = () => {
     window.clearTimeout(idle);
     window.removeEventListener("scroll", onScroll);
+    touches.forEach((t) => window.removeEventListener(t, onTouch));
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  if (touch) touches.forEach((t) => window.addEventListener(t, onTouch, { passive: true }));
   onScroll();
   return stop;
 }
@@ -221,6 +233,9 @@ export function useSmoothScroll() {
       if (target === null) return;
       e.preventDefault();
       if (!lenis) return;
+      // The first scroll would grow the page a frame or more into the glide, and on a slow phone
+      // that can be after it has already landed. Grow it now, before setting off.
+      arm();
       // Land below the fixed nav; forms get focus once the scroll settles.
       glide = {
         target: target || null,

@@ -223,7 +223,7 @@ scroll-scrubbing.
   arms it from the start, so the jump lands on the final layout.
 - Because the page grows when it arms and shrinks as pinned scenes fold, an in-page link never scrolls
   a distance measured at the click. It glides towards the section itself and corrects its course on the
-  way (`aim` / `keepAim` in `src/lib/motion.ts`). Use a plain `href="#section"` link and it is handled.
+  way (`aim` / `keepAim` in `src/lib/motion.ts`). The tap also arms the page before the glide sets off. Use a plain `href="#section"` link and it is handled.
 - Nothing is undone on the way back up. `[data-reveal]` elements never fade out again, and every
   scrubbed scene uses `scrubOnce`, which follows the scroll forward only (scrolling up leaves it
   where it got to; landing past it jumps to its finished state). That includes the pinned manifesto
@@ -336,7 +336,9 @@ different form. (The working plan and its history: `docs/mobile-plan.md`.)
 - One idea per screen. Keep a section to about 1–1.5 phone screens.
 - Vertical scroll drives the story. A sideways swipe may turn a control (the wheel); it never
   hides content off to the side.
-- Pin only where the scroll animation is the content, and never for more than about 1.5 screens.
+- Pin only where the scroll animation is the content, and fold the pin away once it has played
+  (`foldWhenPast`). On touch screens the fold waits until the page is at rest with no finger down.
+  A finished animation never leaves its scroll distance, or a trail of its steps, behind.
   Nothing pins on a phone on its side.
 - Every hover effect has a touch equivalent. No effect may depend on a cursor.
 - A "Start a Project" button is always within reach, but only one is on screen at a time.
@@ -355,7 +357,7 @@ different form. (The working plan and its history: `docs/mobile-plan.md`.)
 CSS can't read custom properties inside `@media`, so stylesheets repeat these exact values. In
 code, use `src/lib/media.ts`: `PHONE`, `COMPACT` (≤ 1024px), `DESKTOP`, `TOUCH`, `LANDSCAPE_PHONE`
 and the `useMedia()` hook. A module that changes *structure* renders a separate variant chosen with
-`useMedia` (for example `Manifesto` → `ManifestoList` / `ManifestoScene`). A module that only
+`useMedia` (for example `Manifesto` → `ManifestoScene`, or `ManifestoList` on a phone on its side). A module that only
 changes *layout* stays in CSS.
 
 ### Sizing
@@ -416,7 +418,7 @@ CTA, then the email and social pills.
 | Hero | One centred stack: eyebrow, headline, intro line, one CTA, "Explore our work" as a quiet text cue. The ribbon's loop hangs above the copy, between the nav and the eyebrow, and the wave runs along the bottom edge; both shrink on short screens. | Same as desktop, with the ribbon's tail dimmed. |
 | About | Headline and lead. The rest ("More about how we work") opens in a fold that also holds the hero's intro line. | Two columns on tablets. |
 | Name story | The copy is shown in full. A **portrait map** (viewBox 400×660): the brief at the top, five grey routes falling to "Somewhere crowded", the orange sixth route breaking right, looping and landing on the mark. Each route carries one word (SAFE, FAMILIAR…) on the line with a cream halo. **No pin**: the map draws as it scrolls up the screen. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
-| Manifesto | **The reroute list.** All six pairs in one list; each one reroutes (first word in, the route underlines it, U-turns at the edge, underlines the second) as it moves up the screen, and stays. The question sticks only while the pairs scroll, with a night strip above it so passed rows never show through the see-through nav bar. The finale's underline ends on the glowing mark. | Tablet: the pinned scene. On its side: the list, nothing sticky. |
+| Manifesto | **The same pinned scene as desktop**, one pair at a time, with bigger words, a deeper drop between them for the route's U-turn, and shorter beats (32svh each). Once played it folds to one screen showing the finale. The thumb CTA steps aside while it is on screen; the mascot only peeks. | Tablet: the pinned scene. On its side: the reroute list, nothing sticky. |
 | What We Do | **The wheel.** The dial sits half off the bottom edge with the pointer at 12 o'clock; only the top third shows (width `min(128vw, 760px, 120svh)`). A sideways swipe turns it: it follows the finger, then snaps (a short flick is one step). Tapping a segment selects it, and auto-advance continues. The tab list is a row of 8 dots, so keyboard and screen-reader users keep it. | Tablets get the wheel too. |
 | Featured projects | **Index + live preview.** A preview window sticks at the top; the titles scroll up beneath it, and the one crossing the line just under the window (62% of the screen) takes over the preview. Tap a title for its case study, which opens as a **bottom sheet** (92dvh, handle on top). Drag it down past 120px, or flick it, to close. | Tablets: preview and list side by side; the case study is the centred dialog. |
 | Sixthroute difference | Three rows with the icon on the left and hairline dividers, no boxes. The background is a static SVG star map (`StarMap`); the WebGL constellation isn't loaded on phones. | Three columns on tablets. |
@@ -447,7 +449,7 @@ shown, every timeline node is lit.
 - Anything sticky under the see-through nav bar needs a strip of section colour above it (as in the
   project index and the manifesto), or content scrolled past it shows behind the bar.
 - Every pushed branch builds a Cloudflare preview at
-  `https://<branch>-sixth-route.honeygautam0.workers.dev` (slashes become dashes, e.g.
+  `https://<branch>-sixth-route.sixthroute1.workers.dev` (slashes become dashes, e.g.
   `mobile-redesign`). Open it on a real iPhone and Android phone before merging.
 - Measured length of the phone home page at 390×844: 22.4 screens before the mobile work,
   13.3 after.
