@@ -1,0 +1,259 @@
+/* The mascot companion (design.md → Companion). It floats over the page, below the nav (50) and
+   above the phone CTA (40); only the character and its bubble take clicks. */
+.mate {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 45;
+  width: 100%;
+  height: 0;
+  font-family: var(--font-body);
+  pointer-events: none;
+}
+/* Contact: it stands on the brief form's top edge and scrolls with it. */
+.mate.is-on-brief {
+  position: absolute;
+  bottom: auto;
+  z-index: 2;
+}
+
+/* The stage has no height: the character is drawn upwards from it, and only what drops below the
+   line (peeking, hiding) is cut off. */
+.mate__stage {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-1200px -200px 0);
+}
+.mate__figure,
+.mate__view,
+.mate__view img,
+.mate__view canvas,
+.mate__head,
+.mate__shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.mate__figure {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.mate__view,
+.mate__head {
+  height: 1060px;
+}
+.mate__head {
+  width: 800px;
+}
+.mate__view img {
+  max-width: none;
+  user-select: none;
+}
+.mate__shadow {
+  top: -22px;
+  left: -300px;
+  width: 600px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--sr-night-rgb), 0.34), rgba(var(--sr-night-rgb), 0));
+}
+
+.mate__hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  pointer-events: auto;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.mate[data-stance="away"] .mate__hit,
+.mate[data-stance="gone"] .mate__hit {
+  visibility: hidden;
+}
+
+/* Speech bubble */
+.mate__say {
+  position: absolute;
+  width: max-content;
+  max-width: 248px;
+  padding: 15px 17px;
+  border-radius: var(--radius-lg);
+  background: var(--sr-white);
+  color: var(--sr-night);
+  box-shadow:
+    inset 0 0 0 1px var(--line-light),
+    0 18px 44px -18px rgba(var(--sr-night-rgb), 0.45);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.38;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.94);
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.4s var(--ease-out),
+    visibility 0s 0.22s;
+}
+.mate__say.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.mate__say.is-on.is-following {
+  transition:
+    left 0.3s var(--ease-out),
+    bottom 0.3s var(--ease-out);
+}
+.mate__say::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-radius: 0 0 4px 0;
+  background: var(--sr-white);
+}
+.mate__say[data-at="above"]::after {
+  bottom: -6px;
+  left: var(--tail);
+  transform: rotate(45deg);
+}
+.mate__say[data-at="left"]::after {
+  right: -6px;
+  bottom: 24px;
+  transform: rotate(-45deg);
+}
+.mate__say[data-at="right"]::after {
+  bottom: 24px;
+  left: -6px;
+  transform: rotate(135deg);
+}
+.mate__say p {
+  margin: 0;
+  padding-right: 22px;
+  text-wrap: pretty;
+}
+.mate__say p span {
+  opacity: 0;
+}
+.mate__say p .is-on {
+  opacity: 1;
+}
+
+.mate__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.mate__links.is-on {
+  opacity: 1;
+}
+.mate__links:empty {
+  display: none;
+}
+.mate__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--sr-night);
+  color: var(--sr-cream);
+  font: 600 0.84rem/1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.mate__links a + a {
+  background: transparent;
+  color: var(--sr-night);
+  box-shadow: inset 0 0 0 1px rgba(var(--sr-maroon-rgb), 0.24);
+}
+@media (hover: hover) {
+  .mate__links a:hover {
+    background: var(--sr-orange);
+    color: var(--sr-night);
+  }
+}
+
+.mate__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-light);
+  font: 400 1.15rem/1 var(--font-body);
+}
+/* A 44px tap target around the small ×. */
+.mate__close::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.mate__hit:focus-visible,
+.mate__links a:focus-visible,
+.mate__close:focus-visible {
+  outline: 3px solid var(--sr-orange);
+  outline-offset: 2px;
+}
+
+/* Dozing */
+.mate__z {
+  position: absolute;
+  color: var(--sr-orange);
+  font: 700 1rem/1 var(--font-display);
+  opacity: 0;
+}
+.mate.is-asleep .mate__z {
+  animation: mate-z 2.7s infinite;
+}
+.mate.is-asleep .mate__z:nth-of-type(2) {
+  animation-delay: 0.9s;
+}
+.mate.is-asleep .mate__z:nth-of-type(3) {
+  animation-delay: 1.8s;
+}
+@keyframes mate-z {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(22px, -46px) scale(1.25);
+  }
+}
+
+@media (max-width: 600px) {
+  .mate__say {
+    max-width: min(228px, 58vw);
+    padding: 12px 14px;
+    border-radius: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mate__say,
+  .mate__links {
+    transition: none;
+  }
+  .mate.is-asleep .mate__z {
+    animation: none;
+  }
+}
+@media print {
+  .mate {
+    display: none;
+  }
+}

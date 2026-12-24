@@ -1,5 +1,6 @@
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
+import { Companion } from "../components/Companion";
 import { BriefForm } from "../components/BriefForm";
 import { SocialLink } from "../components/SocialLink";
 import { ArrowUpRight } from "../components/Icon";
@@ -104,6 +105,7 @@ export default function Contact() {
         </section>
       </main>
       <Footer />
+      <Companion place="brief" />
     </>
   );
 }

@@ -289,6 +289,41 @@ In-page anchors from other pages go to `/#section`; arriving with a hash skips t
   (Back to Home, Start a Project, popular routes) makes it smile, blush and hop, and the question
   mark disappears.
 - Copy: "This route doesn't go anywhere." + what happened and what to do, never an apology.
+- The companion (below) stands at the bottom right as a second character. This artwork stays as it is.
+
+### Companion: the robot mascot
+
+The white robot with the orange scarf, headphones and backpack. It keeps visitors company; it is never
+placed as a picture in a layout. It uses the original artwork (front, right, back and left views) cut
+into parts and moved like a puppet, with the expressions drawn on the visor. The artwork's own oranges
+are kept; its bubble uses the site's colours and fonts.
+
+| Place | Where it is | What it does |
+| ----- | ----------- | ------------ |
+| Home | Peeks up at the bottom right. In the FAQ (desktop) it stands in the empty left column | Says hello, then one line per section the first time the visitor comes to rest there (name story, services, process, FAQ, final CTA). Also reacts to what the visitor does (below) |
+| 404 | Stands at the bottom right | "Got misplaced?", the seventh-route joke, then offers the way back. Cheers when a way out is hovered or focused |
+| Contact | Stands on the form card's top edge (phones: peeks over it) | Looks at the field in use, greets by first name, points out errors, celebrates a sent brief |
+
+- **Reacting (home):** 25 s in Services, or four disciplines tried on the dial, and it offers to help choose
+  (one of the two per visit). 14 s in Work with nothing opened, and it says the projects open. After closing
+  the first, third and last project it says something different each time. At the bottom of the page it
+  invites them to start, or points back to Work if they got there within 40 s without opening a project. Time
+  only counts while they are looking, and it waits 8 s after any line before remarking on time spent.
+- **Tapping:** one tap answers according to the part touched (head, headphones, scarf, backpack, feet,
+  belly). Quick repeated taps wind it up step by step, ending in lying down and hiding. Each place has
+  its own sequence. Dragging sideways turns it round.
+- **Turning:** there are only four drawings, so it steps round one view at a time: a short hop, eyes
+  leading, a quick sideways blur. Never squash it flat or fade between views.
+- **Nothing is cropped.** Only peeking and hiding take it below an edge. Leave room for the raised arm.
+- **Manners:** each line is said once per visit, and × keeps it quiet for the rest of the visit (it
+  still answers taps). It moves out of the way of the phone's dial wheel, waits while the phone CTA is
+  showing (except after a case study closes, when it stands beside it), never covers a form field, and
+  stands to the left of the project arrows and last card in Work. Not on the legal pages.
+- **Phones:** smaller, and its bubble has no buttons (one CTA at a time).
+- **Reduced motion:** it stands still and only its face and words change.
+- **Cost:** loads after the page has finished (about 11 KB of code, 360 KB of artwork), not at all with
+  data saver on. If any artwork fails to load it doesn't appear.
+- **Voice:** cheeky, helpful, one or two short sentences. All lines are in `src/companion/lines.ts`.
 
 ## 10. Mobile and touch
 
@@ -436,7 +471,10 @@ manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ide
 - Logo geometry: `src/brand/logoData.ts`. React mark and lockup: `src/brand/Logo.tsx`.
 - Content: `src/content.ts` (all copy from the brief in one place).
 - Pages: `src/pages/` (`Home`, `Contact`, `NotFound`); form `src/components/BriefForm.tsx`;
-  mascot `src/components/Mascot.tsx`.
+  404 mascot `src/components/Mascot.tsx`.
+- Companion: `src/components/Companion.tsx` loads `src/companion/`: `companion.ts` (behaviour),
+  `lines.ts` (everything it says), `moves.ts` (movements), `puppet.ts` and `face.ts` (drawing).
+  Artwork in `public/mascot/`.
 - Cursor: `src/lib/routeCursor.ts` (mounted from `src/mount.tsx`) and `src/styles/cursor.css`.
 - Phone-only pieces: `ThumbCta.tsx` (thumb button), `StarMap.tsx` (static constellation).
   Phone and tablet module variants live beside their
