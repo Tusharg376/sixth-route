@@ -65,8 +65,10 @@ function NameStory() {
 
   // The pinned map is centred in a full screen, which leaves a screen-tall band of empty cream
   // above it as it scrolls in. Pull the section up over that band so only a short gap remains
-  // below the About copy; the pinned layout itself is unchanged.
+  // below the About copy; the pinned layout itself is unchanged. Phones don't pin, so there is no
+  // band there, and pulling up would drag the story over the About copy.
   useLayoutEffect(() => {
+    if (phone || flat) return;
     const el = root.current!;
     const sticky = el.firstElementChild as HTMLElement;
     const section = el.parentElement!;
