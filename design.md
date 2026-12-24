@@ -221,6 +221,9 @@ scroll-scrubbing.
 - The first scroll "arms" the page (`html.is-armed`, `src/lib/motion.ts`). From then on content
   below the fold waits to be scrolled into view, animates in once and stays. A link with a `#hash`
   arms it from the start, so the jump lands on the final layout.
+- Because the page grows when it arms and shrinks as pinned scenes fold, an in-page link never scrolls
+  a distance measured at the click. It glides towards the section itself and corrects its course on the
+  way (`aim` / `keepAim` in `src/lib/motion.ts`). Use a plain `href="#section"` link and it is handled.
 - Nothing is undone on the way back up. `[data-reveal]` elements never fade out again, and every
   scrubbed scene uses `scrubOnce`, which follows the scroll forward only (scrolling up leaves it
   where it got to; landing past it jumps to its finished state). That includes the pinned manifesto

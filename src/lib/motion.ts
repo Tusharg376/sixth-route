@@ -110,6 +110,7 @@ export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: ()
     // working from a position read after that would take the height off twice and throw the
     // reader back up the page.
     const l = getLenis();
+    const gliding = l && glide && l.userData === glide ? glide : null;
     const from = window.scrollY;
     const heading = l?.targetScroll ?? from;
     const before = el.offsetHeight;
@@ -122,7 +123,8 @@ export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: ()
         // Only the page size is re-measured: l.resize() would also adopt the browser's position.
         l.dimensions.resize();
         l.scrollTo(to, { immediate: true, force: true });
-        if (Math.abs(heading - from) > 1) l.scrollTo(heading - cut, { force: true });
+        if (gliding) aim(l, gliding);
+        else if (Math.abs(heading - from) > 1) l.scrollTo(heading - cut, { force: true });
       } else {
         window.scrollTo(0, to);
       }
@@ -150,13 +152,63 @@ export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: ()
   return stop;
 }
 
+/*
+ * Scrolling to a section. The page changes height on the way there: the first scroll arms it, so
+ * the pinned scenes above the target grow by several screens, and each scene passed folds again.
+ * A distance measured at the click would end up inside the manifesto, and a fold would cancel the
+ * scroll. So a glide aims at the section itself and corrects its course whenever that moves.
+ */
+type Glide = {
+  /** Null is the top of the page. */
+  target: HTMLElement | null;
+  offset: number;
+  /** Where the target was on the page when last aimed at, px. */
+  at: number;
+  startedAt: number;
+  onArrive?: () => void;
+};
+const GLIDE_SECONDS = 1.2;
+const glideEase = (t: number) => Math.min(1, 1.001 - 2 ** (-10 * t));
+let glide: Glide | null = null;
+
+const pageTop = (el: HTMLElement | null) => (el ? el.getBoundingClientRect().top + window.scrollY : 0);
+
+/** (Re)starts the glide from wherever the page is now, carrying on along the same easing curve. */
+function aim(l: Lenis, g: Glide) {
+  g.at = pageTop(g.target);
+  const done = Math.min((gsap.ticker.time - g.startedAt) / GLIDE_SECONDS, 0.8);
+  const from = glideEase(done);
+  l.dimensions.resize(); // Lenis re-measures the page late, and would stop at the old end of it
+  l.scrollTo(g.target ?? 0, {
+    offset: g.offset,
+    duration: GLIDE_SECONDS * (1 - done),
+    easing: (t) => (glideEase(done + (1 - done) * t) - from) / (1 - from),
+    userData: g,
+    onComplete: () => {
+      if (glide === g) glide = null;
+      g.onArrive?.();
+    },
+  });
+}
+
+/** Runs every frame. Lets go as soon as something else (the wheel, a touch, the menu) takes over the scroll. */
+function keepAim(l: Lenis) {
+  if (!glide) return;
+  if (l.userData !== glide || l.isScrolling !== "smooth") glide = null;
+  else if (Math.abs(pageTop(glide.target) - glide.at) > 1) aim(l, glide);
+}
+
 /** Smooth scrolling (Lenis) wired into GSAP's ticker so ScrollTrigger stays in sync. */
 export function useSmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis?.raf(time * 1000);
+    const tick = (time: number) => {
+      if (!lenis) return;
+      lenis.raf(time * 1000);
+      keepAim(lenis);
+    };
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
@@ -168,14 +220,18 @@ export function useSmoothScroll() {
       const target = id === "#top" ? 0 : document.querySelector<HTMLElement>(id);
       if (target === null) return;
       e.preventDefault();
+      if (!lenis) return;
       // Land below the fixed nav; forms get focus once the scroll settles.
-      lenis?.scrollTo(target, {
-        offset: target === 0 ? 0 : -96,
-        duration: 1.2,
-        onComplete: () => {
+      glide = {
+        target: target || null,
+        offset: target ? -96 : 0,
+        at: 0,
+        startedAt: gsap.ticker.time,
+        onArrive: () => {
           if (target instanceof HTMLFormElement) target.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
         },
-      });
+      };
+      aim(lenis, glide);
     };
     document.addEventListener("click", onClick);
     return () => {
@@ -183,6 +239,7 @@ export function useSmoothScroll() {
       gsap.ticker.remove(tick);
       lenis?.destroy();
       lenis = null;
+      glide = null;
     };
   }, []);
 }
