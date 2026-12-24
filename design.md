@@ -417,7 +417,7 @@ CTA, then the email and social pills.
 | Opening | Same ribbon sequence. The mark draws at 40% of the screen width (30% of the shorter side on desktop), "Tap to skip", runs 12% faster. Plays once per tab on every device (`?intro` replays it, `?nointro` skips it). | Same as desktop. |
 | Hero | One centred stack: eyebrow, headline, intro line, one CTA, "Explore our work" as a quiet text cue. The ribbon's loop hangs above the copy, between the nav and the eyebrow, and the wave runs along the bottom edge; both shrink on short screens. | Same as desktop, with the ribbon's tail dimmed. |
 | About | Headline and lead. The rest ("More about how we work") opens in a fold that also holds the hero's intro line. | Two columns on tablets. |
-| Name story | The copy is shown in full. A **portrait map** (viewBox 400×660): the brief at the top, five grey routes falling to "Somewhere crowded", the orange sixth route breaking right, looping and landing on the mark. Each route carries one word (SAFE, FAMILIAR…) on the line with a cream halo. **No pin**: the map draws as it scrolls up the screen. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
+| Name story | **The stack** (`StoryStack`). Pinned, about 1.9 screens: the five obvious routes drop onto each other as cards (Safe, Familiar, Expected, Copied, Trending), each a deeper maroon tint over cream and a degree or two off straight. The sixth comes up over them and fills the screen in orange: "We take the sixth.", the last lines of the story, and one thick maroon route looping off the edge. Once played it folds to the orange screen. The thumb CTA steps aside. Under 700px tall the number and word share a line. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
 | Manifesto | **The same pinned scene as desktop**, one pair at a time, with bigger words, a deeper drop between them for the route's U-turn, and shorter beats (32svh each). Once played it folds to one screen showing the finale. The thumb CTA steps aside while it is on screen; the mascot only peeks. | Tablet: the pinned scene. On its side: the reroute list, nothing sticky. |
 | What We Do | **The wheel.** The dial sits half off the bottom edge with the pointer at 12 o'clock; only the top third shows (width `min(128vw, 760px, 120svh)`). A sideways swipe turns it: it follows the finger, then snaps (a short flick is one step). Tapping a segment selects it, and auto-advance continues. The tab list is a row of 8 dots, so keyboard and screen-reader users keep it. | Tablets get the wheel too. |
 | Featured projects | **Index + live preview.** A preview window sticks at the top; the titles scroll up beneath it, and the one crossing the line just under the window (62% of the screen) takes over the preview. Tap a title for its case study, which opens as a **bottom sheet** (92dvh, handle on top). Drag it down past 120px, or flick it, to close. | Tablets: preview and list side by side; the case study is the centred dialog. |
@@ -430,7 +430,7 @@ CTA, then the email and social pills.
 | Contact | "What happens next" becomes a three-step strip in the hero, just above the form; the full list is dropped. The "Send brief" bar is described above. Fields carry `autocomplete`, `inputmode` and "next" keyboard hints. | Same as desktop. |
 | 404 | The mascot's eyes follow the last tap and glance somewhere new after a few quiet seconds. | Same. |
 
-Reduced motion: every phone variant shows its finished state. The map is fully drawn, every pair is
+Reduced motion: every phone variant shows its finished state. The stack is laid out with the orange card below it, every pair is
 shown, every timeline node is lit.
 
 ### Performance budget (phones)
@@ -481,4 +481,4 @@ manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ide
 - Phone-only pieces: `ThumbCta.tsx` (thumb button), `StarMap.tsx` (static constellation).
   Phone and tablet module variants live beside their
   desktop versions in the same file (`ManifestoList`, `ProjectIndex`, `ProcessTimeline`, the wheel in
-  `Capabilities`, the portrait map in `BrandIntro`).
+  `Capabilities`), or in their own (`StoryStack.tsx`, the phone name story).
