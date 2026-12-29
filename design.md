@@ -333,7 +333,9 @@ different form. (The working plan and its history: `docs/mobile-plan.md`.)
 
 **Rules for anything new:**
 
-- One idea per screen. Keep a section to about 1–1.5 phone screens.
+- One idea per screen, and make it fill the screen: the phone should land as hard as the desktop. A
+  section that is only a heading and a list is not finished.
+- No two neighbouring sections share a form (list, deck, pinned drawing, fan…).
 - Vertical scroll drives the story. A sideways swipe may turn a control (the wheel); it never
   hides content off to the side.
 - Pin only where the scroll animation is the content, and fold the pin away once it has played
@@ -385,7 +387,9 @@ changes *layout* stays in CSS.
   bottom centre. It steps aside whenever another contact CTA is visible
   (`a.btn[href="/contact/"]`, the last project card or row), the closing CTA section or the footer
   is on screen, or anything marked `data-thumb-clear` is. That attribute is for controls that live
-  at the bottom edge themselves, like the wheel. The menu sheet and dialogs sit above it.
+  at the bottom edge themselves, like the wheel. The menu sheet and dialogs sit above it. It also
+  tucks away while the page is scrolled down, and comes back on scrolling up or after 1.3 s of rest;
+  the mascot ducks with it (`html.is-reading`) unless it is speaking.
 - **Contact "Send brief" bar** (phones): the same pill, shown while the form is on screen and its own
   send button isn't. It hides while a text field is focused, so it never sits over the keyboard.
 
@@ -419,11 +423,11 @@ CTA, then the email and social pills.
 | About | Headline and lead. The rest ("More about how we work") opens in a fold that also holds the hero's intro line. | Two columns on tablets. |
 | Name story | **The stack** (`StoryStack`). Pinned, about 1.9 screens: the five obvious routes drop onto each other as cards (Safe, Familiar, Expected, Copied, Trending), each a deeper maroon tint over cream and a degree or two off straight. The sixth comes up over them and fills the screen in orange: "We take the sixth.", the last lines of the story, and one thick maroon route looping off the edge. Once played it folds to the orange screen. The thumb CTA steps aside. Under 700px tall the number and word share a line. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
 | Manifesto | **The same pinned scene as desktop**, one pair at a time, with bigger words, a deeper drop between them for the route's U-turn, and shorter beats (32svh each). Once played it folds to one screen showing the finale. The thumb CTA steps aside while it is on screen; the mascot only peeks. | Tablet: the pinned scene. On its side: the reroute list, nothing sticky. |
-| What We Do | **The wheel.** The dial sits half off the bottom edge with the pointer at 12 o'clock; only the top third shows (width `min(128vw, 760px, 120svh)`). A sideways swipe turns it: it follows the finger, then snaps (a short flick is one step). Tapping a segment selects it, and auto-advance continues. The tab list is a row of 8 dots, so keyboard and screen-reader users keep it. | Tablets get the wheel too. |
-| Featured projects | **Index + live preview.** A preview window sticks at the top; the titles scroll up beneath it, and the one crossing the line just under the window (62% of the screen) takes over the preview. Tap a title for its case study, which opens as a **bottom sheet** (92dvh, handle on top). Drag it down past 120px, or flick it, to close. | Tablets: preview and list side by side; the case study is the centred dialog. |
-| Sixthroute difference | Three rows with the icon on the left and hairline dividers, no boxes. The background is a static SVG star map (`StarMap`); the WebGL constellation isn't loaded on phones. | Three columns on tablets. |
-| Process | **The route timeline.** One orange line runs down the page and draws with the scroll (its head rides the 62% line); each step's node lights as the line reaches it, and its step art draws in, redrawn for night (orange route, cream points). | Tablets get the timeline too, with larger art. |
-| Proof | Slim rows (icon, title, two-line description, arrow) with dividers, no card boxes. | Two columns on tablets. |
+| What We Do | **The wheel's own screen.** After the heading, a pinned screen: the discipline on top (title and chips; the sentence that repeats the chips is left out), a row of 8 dots, and the wheel (width `min(150vw, 118svh)`) filling the rest down to the bottom edge, pointer at 12 o'clock. The scroll turns it, one discipline a beat (230svh in all), then it folds to one screen and goes back to turning by itself. A sideways swipe or a tap on a segment still turns it at any time. The dots are the tab list for keyboard and screen readers. | Tablets: the wheel without the pin, half off the bottom edge, turned by swipe and auto-advance. |
+| Featured projects | **The deck** (`ProjectDeck`). One tall picture card per project (almost the full screen), the real screenshots on the project's own colour with the title over the foot. Each holds under the nav while the next slides over it and it eases back. Tap a card for its case study, which opens as a **bottom sheet** (92dvh, handle on top). Drag it down past 120px, or flick it, to close. | Tablets: the index, preview and list side by side; the case study is the centred dialog. |
+| Sixthroute difference | **The tangle** (`OneLine`). Large left-aligned headline, then three orange threads knotted together that leave as one line down the left edge, joining the three points. It draws with the scroll. No WebGL constellation. | Three columns on tablets, with the constellation. |
+| Process | **One drawing** (`ProcessDrawing`). Pinned, 260svh: the same six points are found, planned, routed and launched off the page while the step doing it opens in the list below. Folds to one screen after it has played; tapping a step then goes back to it. | Tablets get the route timeline: one orange line down the page, a node lighting per step. |
+| Proof | **The fan.** Large headline, three real client sites fanned out as phones (they spread as they arrive), and the three links as pills over their feet, titles only. | Two columns on tablets. |
 | FAQ | A two-line heading (the accent sentence becomes a smaller line under it). The first four questions show, then "Show all 8 questions"; the rest stay in the page. "Ask us directly" comes after the list. One answer is open at a time, and all start closed (desktop and tablets open the first). | Single column. |
 | Final CTA | Unchanged. The ribbon field ignores the pointer on touch screens. | Same. |
 | Footer | Link groups as closed accordions (52px headers, orange "+"), Social as a row of round icon buttons. The rising wordmark stays. | Three columns on tablets. |
@@ -437,8 +441,8 @@ shown, every timeline node is lit.
 
 - **Hero ribbon:** one static mesh moved in the vertex shader, two draw calls a frame, no Three.js. Pixel
   ratio ≤ 1.75 (2 on desktop).
-- **ThreeUI effects** mount only while near the viewport (`BrandTint`). The constellation is replaced
-  by `StarMap` on phones.
+- **ThreeUI effects** mount only while near the viewport (`BrandTint`). The constellation isn't
+  loaded on phones.
 - **No WebGL2:** the hero shows its copy on plain night; the ribbon is decoration only.
 
 ### Testing on phones
@@ -452,7 +456,8 @@ shown, every timeline node is lit.
   `https://<branch>-sixth-route.sixthroute1.workers.dev` (slashes become dashes, e.g.
   `mobile-redesign`). Open it on a real iPhone and Android phone before merging.
 - Measured length of the phone home page at 390×844: 22.4 screens before the mobile work,
-  13.3 after.
+  13.3 after. The staged versions (stack, manifesto, wheel, deck, drawing) trade some of that back: about
+  25 on the first way down, shorter once the played scenes have folded.
 
 ---
 
@@ -478,7 +483,7 @@ manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ide
   `lines.ts` (everything it says), `moves.ts` (movements), `puppet.ts` and `face.ts` (drawing).
   Artwork in `public/mascot/`.
 - Cursor: `src/lib/routeCursor.ts` (mounted from `src/mount.tsx`) and `src/styles/cursor.css`.
-- Phone-only pieces: `ThumbCta.tsx` (thumb button), `StarMap.tsx` (static constellation).
+- Phone-only pieces: `ThumbCta.tsx` (thumb button).
   Phone and tablet module variants live beside their
   desktop versions in the same file (`ManifestoList`, `ProjectIndex`, `ProcessTimeline`, the wheel in
   `Capabilities`), or in their own (`StoryStack.tsx`, the phone name story).

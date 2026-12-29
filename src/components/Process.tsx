@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROCESS, PROCESS_HEAD } from "../content";
-import { COMPACT, useMedia } from "../lib/media";
-import { gsap, prefersReducedMotion, scrubOnce, ScrollTrigger, useArmed } from "../lib/motion";
+import { COMPACT, PHONE, useMedia } from "../lib/media";
+import { foldWhenPast, gsap, prefersReducedMotion, scrubOnce, ScrollTrigger, useArmed } from "../lib/motion";
 import "./process.css";
 
 // The same six points appear on every card; each step does more with them, so the four cards
@@ -39,11 +39,98 @@ function StepArt({ step }: { step: number }) {
 
 export function Process() {
   const compact = useMedia(COMPACT);
-  return compact ? <ProcessTimeline /> : <ProcessStaircase />;
+  const phone = useMedia(PHONE);
+  return phone ? <ProcessDrawing /> : compact ? <ProcessTimeline /> : <ProcessStaircase />;
 }
 
 /**
- * Phones and tablets: the staircase becomes one route running down the page. The orange line draws with the
+ * Phones: one big drawing that all four steps work on. Points are found, a plan joins them, the
+ * route is drawn over it and then launches off the page, while the step doing it opens below. The
+ * scroll moves it on, pinned; once played it folds to one screen, and tapping a step goes back to it.
+ */
+function ProcessDrawing() {
+  const run = useRef<HTMLDivElement>(null);
+  const armed = useArmed();
+  const last = PROCESS.length - 1;
+  const [step, setStep] = useState(last);
+  const [folded, setFolded] = useState(false);
+  const still = prefersReducedMotion() || !armed;
+  const driven = !still && !folded;
+
+  useLayoutEffect(() => {
+    if (!driven) return;
+    ScrollTrigger.refresh();
+  }, [driven]);
+
+  useEffect(() => {
+    if (!driven) return;
+    const el = run.current!;
+    const at = (progress: number) => setStep(Math.min(last, Math.floor(progress * (last + 1))));
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: ({ progress }) => at(progress),
+      onRefresh: ({ progress }) => at(progress),
+    });
+    const stopFold = foldWhenPast(el, {
+      finished: () => true,
+      fold: () => {
+        st.kill();
+        el.classList.remove("is-driven");
+        setFolded(true);
+      },
+    });
+    return () => {
+      stopFold();
+      st.kill();
+    };
+  }, [driven, last]);
+
+  return (
+    <section className="process process--drawing on-dark" data-nav="dark" aria-labelledby="process-title">
+      <div className="wrap">
+        <header className="section-head process__head">
+          <div>
+            <p className="eyebrow">{PROCESS_HEAD.eyebrow}</p>
+            <h2 id="process-title">{PROCESS_HEAD.headline}</h2>
+          </div>
+          <p>{PROCESS_HEAD.body}</p>
+        </header>
+      </div>
+      {/* Until the page is scrolled (and for reduced motion) every step is open. */}
+      <div className={`pd ${driven ? "is-driven" : ""} ${still ? "is-still" : ""}`} ref={run}>
+        <div className="pd__stage wrap" data-thumb-clear>
+          <svg className="pd__art" data-step={step} viewBox="0 0 300 220" aria-hidden="true">
+            <circle className="pd-ring" cx="132" cy="146" r="34" />
+            <polyline className="pd-plan" points={DOTS.map((d) => d.join(",")).join(" ")} pathLength={1} />
+            <path className="pd-route" d={ROUTE} pathLength={1} />
+            <path className="pd-route pd-launch" d="M266 58 C 276 34, 296 14, 340 -20" pathLength={1} />
+            {DOTS.map(([x, y], i) => (
+              <circle key={i} className="pd-dot" cx={x} cy={y} r={6.5} style={{ ["--d" as string]: `${i * 60}ms` }} />
+            ))}
+          </svg>
+          <ol className="pd__steps">
+            {PROCESS.map((p, i) => (
+              <li key={p.title} className={`pd__step ${i === step ? "is-on" : ""} ${i < step ? "is-past" : ""}`}>
+                <button onClick={() => setStep(i)} aria-expanded={still || i === step}>
+                  <span className="pd__num">{String(i + 1).padStart(2, "0")}</span>
+                  {p.title}
+                </button>
+                <div className="pd__body">
+                  <p>{p.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Tablets: the staircase becomes one route running down the page. The orange line draws with the
  * scroll and each step's node lights as the line reaches it; the step art draws in with it.
  */
 function ProcessTimeline() {

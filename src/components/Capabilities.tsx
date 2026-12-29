@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { CAPABILITIES, CAPABILITIES_HEAD } from "../content";
 import { Mark } from "../brand/Logo";
-import { COMPACT, useMedia } from "../lib/media";
-import { prefersReducedMotion } from "../lib/motion";
+import { COMPACT, PHONE, useMedia } from "../lib/media";
+import { foldWhenPast, prefersReducedMotion, ScrollTrigger, useArmed } from "../lib/motion";
 import { Icon } from "./Icon";
 import "./capabilities.css";
 
@@ -50,16 +50,55 @@ export function Capabilities() {
   const [spin, setSpin] = useState(0); // live drag, in degrees
   const swipe = useRef<{ id: number; x: number; px: number } | null>(null);
 
-  const select = useCallback(
-    (i: number) => {
-      const next = ((i % N) + N) % N;
-      let delta = (active - next) * (360 / N);
-      delta = ((((delta + 180) % 360) + 360) % 360) - 180;
-      setActive(next);
-      setRot((r) => r + delta);
-    },
-    [active],
-  );
+  // Where the wheel is heading, known at once: a fast flick can ask for several turns before the
+  // next render, and each has to start from the last one asked for.
+  const at = useRef(0);
+  const select = useCallback((i: number) => {
+    const next = ((i % N) + N) % N;
+    let delta = (at.current - next) * (360 / N);
+    delta = ((((delta + 180) % 360) + 360) % 360) - 180;
+    at.current = next;
+    setActive(next);
+    setRot((r) => r + delta);
+  }, []);
+
+  // Phones: the wheel holds the whole screen and the scroll turns it, one discipline a beat. Once
+  // all eight have been round and it is scrolled past, it folds to one screen and goes back to
+  // turning by itself (and by swipe).
+  const phone = useMedia(PHONE);
+  const armed = useArmed();
+  const [folded, setFolded] = useState(false);
+  const driven = phone && armed && !folded && !prefersReducedMotion();
+  const run = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (driven) ScrollTrigger.refresh();
+  }, [driven]);
+  useEffect(() => {
+    if (!driven) return;
+    const el = run.current!;
+    let beat = 0;
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: ({ progress }) => {
+        const next = Math.min(N - 1, Math.floor(progress * N));
+        if (next !== beat) select((beat = next));
+      },
+    });
+    const stopFold = foldWhenPast(el, {
+      finished: () => true,
+      fold: () => {
+        st.kill();
+        el.classList.remove("is-driven");
+        setFolded(true);
+      },
+    });
+    return () => {
+      stopFold();
+      st.kill();
+    };
+  }, [driven, select]);
 
   useEffect(() => {
     // Watch the dial itself (not the tall section), so it comes alive the moment it's on screen.
@@ -67,7 +106,7 @@ export function Capabilities() {
       ([e]) => {
         setInView(e.isIntersecting);
         // First arrival: one full turn, so it reads as a wheel straight away.
-        if (e.isIntersecting && !greeted.current && !prefersReducedMotion()) {
+        if (e.isIntersecting && !greeted.current && !phone && !prefersReducedMotion()) {
           greeted.current = true;
           setRot((r) => r - 360);
         }
@@ -76,10 +115,10 @@ export function Capabilities() {
     );
     if (stage.current) io.observe(stage.current);
     return () => io.disconnect();
-  }, []);
+  }, [phone]);
 
   // Auto-advance while visible; hovering or focusing the dial pauses it.
-  const auto = inView && !paused && !prefersReducedMotion();
+  const auto = inView && !paused && !driven && !prefersReducedMotion();
   useEffect(() => {
     if (!auto) return;
     const t = window.setTimeout(() => select(active + 1), ADVANCE_MS);
@@ -148,11 +187,11 @@ export function Capabilities() {
           </p>
         </header>
 
-        <div className="caps__stage" ref={stage}>
+        <div className={`caps__run ${driven ? "is-driven" : ""}`} ref={run}>
+        <div className="caps__stage" ref={stage} data-thumb-clear>
           <div
             className="dial"
             data-reveal
-            data-thumb-clear
             onPointerEnter={() => setPaused(true)}
             onPointerLeave={() => setPaused(false)}
             onPointerDown={onDown}
@@ -245,6 +284,7 @@ export function Capabilities() {
               ))}
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>

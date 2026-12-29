@@ -257,3 +257,14 @@
     display: none;
   }
 }
+
+/* Phones: while the page is being scrolled down it ducks under the edge with the thumb button
+   (ThumbCta.tsx sets the class), unless it is in the middle of saying something. */
+@media (max-width: 600px) {
+  .mate:not(.is-on-brief) {
+    transition: translate 0.5s var(--ease-out);
+  }
+  .is-reading .mate:not(.is-on-brief):not(:has(.mate__say.is-on)) {
+    translate: 0 140px;
+  }
+}
