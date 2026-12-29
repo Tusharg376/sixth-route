@@ -118,7 +118,9 @@ export function foldWhenPast(el: HTMLElement, { finished, fold }: { finished: ()
     const l = getLenis();
     const gliding = l && glide && l.userData === glide ? glide : null;
     const from = window.scrollY;
-    const heading = l?.targetScroll ?? from;
+    // Only while Lenis itself is moving the page. During native (touch) scrolling its target is just
+    // the last position it heard about, and resuming towards that would drag the page back later.
+    const heading = l?.isScrolling === "smooth" ? l.targetScroll : from;
     const before = el.offsetHeight;
     fold();
     const cut = before - el.offsetHeight;
