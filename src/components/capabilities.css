@@ -275,3 +275,52 @@
     font-size: var(--fs-lead);
   }
 }
+
+/* Phones: the wheel's screen. It holds still while the scroll turns it (Capabilities.tsx), with the
+   discipline above and as much of the wheel below as the screen has room for. */
+@media (max-width: 600px) {
+  .caps {
+    padding-top: 72px;
+    /* Not hidden: that would make the section a scroller and the stage could not stick. */
+    overflow: clip;
+  }
+  .caps .section-head {
+    margin-bottom: 0;
+  }
+  .caps__run.is-driven {
+    height: 230svh;
+  }
+  .caps__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-top: 0;
+    padding-top: 104px;
+  }
+  .caps__detail {
+    min-height: 0;
+    /* Room for the longest discipline, so the wheel never jumps as the text changes. */
+    height: 238px;
+    gap: 12px;
+    animation-duration: 0.45s;
+  }
+  /* The chips under it are the same list, one word each. */
+  .caps__body {
+    display: none;
+  }
+  .caps__detail h3 {
+    font-size: clamp(1.9rem, 8.8vw, 2.4rem);
+  }
+  .dial {
+    --wheel: min(150vw, 118svh);
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    margin-top: 6px;
+  }
+  .caps__run.is-driven .dial__ring,
+  .caps__run.is-driven .dial__icon {
+    transition-duration: 0.7s;
+    transition-timing-function: var(--ease-out);
+  }
+}

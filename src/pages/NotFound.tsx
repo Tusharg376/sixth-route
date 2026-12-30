@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Nav } from "../components/Nav";
+import { Companion } from "../components/Companion";
 import { Mascot } from "../components/Mascot";
 import { ArrowRight, ArrowUpRight } from "../components/Icon";
 import { CONTACT_HREF, NOT_FOUND } from "../content";
@@ -45,6 +46,7 @@ export default function NotFound() {
           </nav>
         </div>
       </main>
+      <Companion place="lost" />
     </>
   );
 }

@@ -1,0 +1,151 @@
+/* Phones: the name story as a pile of cards (StoryStack.tsx). */
+.st {
+  background: var(--sr-cream);
+}
+.st__pile {
+  padding: 24px var(--gutter) 0;
+}
+.st__head {
+  display: grid;
+  gap: 18px;
+}
+.st__title {
+  font-size: clamp(1.75rem, 8vw, 2.2rem);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.st__cards {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Each card is a deeper maroon tint over cream, so the pile darkens as it grows. */
+.st-card {
+  --tint: calc(0.05 + var(--i) * 0.085);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  height: 200px;
+  padding: 16px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(rgba(var(--sr-maroon-rgb), var(--tint)), rgba(var(--sr-maroon-rgb), var(--tint))), var(--sr-cream);
+  box-shadow: 0 -8px 30px rgba(var(--sr-maroon-rgb), 0.14), inset 0 0 0 1px var(--line-light);
+  color: var(--sr-maroon);
+}
+.st-card + .st-card {
+  margin-top: -106px;
+}
+.st-card__no {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.st-card .st-card__no {
+  opacity: 0.8;
+}
+.st-card__word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 5.2svh, 2.7rem);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.st-six {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: 116px var(--gutter) 0;
+  overflow: hidden;
+  background: var(--sr-orange);
+  color: var(--sr-night);
+}
+.st-six__title {
+  max-width: 6.4em;
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, min(16.4vw, 9.4svh), 4.6rem);
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+}
+.st-six__body {
+  max-width: 30ch;
+  margin-top: 18px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+/* The route takes whatever height the copy leaves and runs off both sides of the screen. */
+.st-six__art {
+  flex: 1;
+  min-height: 0;
+  width: calc(100% + var(--gutter) * 2);
+  margin: 12px calc(var(--gutter) * -1) 0;
+  overflow: visible;
+}
+.st-route {
+  fill: none;
+  stroke: var(--sr-maroon);
+  stroke-width: 34;
+  stroke-linecap: round;
+}
+
+/* Playing: pinned, with the pile filling the screen and the sixth card over it. */
+.st--live {
+  height: 290svh;
+}
+.st--live.st--done {
+  height: 100svh;
+}
+.st--live .st__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.st--live .st__pile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: 104px;
+  transform-origin: 50% 30%;
+}
+.st--live .st__cards {
+  position: relative;
+  flex: 1;
+  margin-top: 26px;
+}
+/* Room for one word per card, and twice that for the last, which is the one left showing. */
+.st--live .st-card {
+  position: absolute;
+  inset: calc(var(--i) * 100% / 5.5) 0 auto;
+  height: 60svh;
+  margin: 0;
+  will-change: transform;
+}
+.st--live .st-six {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  will-change: transform;
+}
+
+/* Short phones: number and word share a line, so every word stays readable in the pile. */
+@media (max-height: 700px) {
+  .st-card {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-block: 12px;
+  }
+  .st-card .st-card__no {
+    order: 2;
+  }
+  .st-six {
+    padding-top: 100px;
+  }
+}

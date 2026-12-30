@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Companion } from "../components/Companion";
 import { Loader } from "../components/Loader";
 import { Nav } from "../components/Nav";
 import { Hero } from "../components/Hero";
@@ -59,6 +60,7 @@ export default function Home() {
       </main>
       <Footer />
       {ready && <ThumbCta />}
+      {ready && <Companion place="home" />}
     </>
   );
 }

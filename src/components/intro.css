@@ -213,54 +213,6 @@
     font-size: 0.95rem;
   }
 }
-/* Phone: no pin. The copy reads in full, then the portrait map draws as it scrolls up. */
-@media (max-width: 600px) {
-  .ns {
-    height: auto;
-  }
-  .ns__sticky {
-    position: static;
-    display: block;
-    height: auto;
-    padding: 24px var(--gutter) 64px;
-  }
-  .ns__body {
-    font-size: 1rem;
-  }
-  .ns__map {
-    display: block;
-    width: min(100%, 420px);
-    margin: 28px auto 0;
-  }
-  /* Map text in viewBox units: the map renders at ~0.87 scale, so these land at 12–15px. */
-  .ns__map--portrait .ns-label {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    fill: rgba(var(--sr-maroon-rgb), 0.78);
-    paint-order: stroke;
-    stroke: var(--sr-cream);
-    stroke-width: 7px;
-    stroke-linejoin: round;
-  }
-  .ns__map--portrait .ns-origin-label {
-    font-size: 15px;
-  }
-  .ns__map--portrait .ns-crowd text {
-    font-size: 16px;
-  }
-  .ns__map--portrait .ns-dest text {
-    font-size: 17px;
-  }
-  .ns__map--portrait .ns-grey {
-    stroke-width: 2;
-  }
-  .ns__map--portrait .ns-sixth {
-    stroke-width: 6;
-  }
-}
-
 /* Phone on its side: no pin; copy and the drawn map side by side. */
 @media (orientation: landscape) and (max-height: 500px) and (hover: none) {
   .ns {

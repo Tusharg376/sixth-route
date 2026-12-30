@@ -777,3 +777,47 @@
     gap: clamp(2px, 0.6vh, 6px) 20px;
   }
 }
+
+/* Phones: the deck (ProjectDeck). Sticky cards, one tall picture each. */
+@media (max-width: 600px) {
+  .deck__list {
+    display: grid;
+    gap: 16px;
+    margin-block: 0;
+    list-style: none;
+  }
+  .deck__item {
+    position: sticky;
+    top: 92px;
+  }
+  .deck__card {
+    width: 100%;
+    height: min(calc(100svh - 132px), 168vw);
+    transform-origin: 50% 0;
+    box-shadow: 0 -16px 40px rgba(var(--sr-night-rgb), 0.16);
+  }
+  .deck__card .card__meta {
+    display: grid;
+    gap: 6px;
+  }
+  .deck__card .card__meta h3 {
+    font-size: clamp(1.9rem, 9vw, 2.5rem);
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .deck__card .card__meta p {
+    margin-top: 2px;
+    font-size: 0.95rem;
+    color: rgba(var(--sr-white-rgb), 0.74);
+  }
+  .deck__count {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    color: var(--sr-orange);
+  }
+  .deck .wx__end {
+    margin-top: 16px;
+  }
+}

@@ -282,3 +282,164 @@ html:not(.is-armed) .pcard .sa-dot {
     font-size: 1.05rem;
   }
 }
+
+/* Phones: the drawing (ProcessDrawing). */
+@media (max-width: 600px) {
+  .process--drawing {
+    padding-bottom: 0;
+  }
+  .process--drawing .process__head {
+    position: static;
+    padding-bottom: 0;
+  }
+  .pd.is-driven {
+    height: 260svh;
+  }
+  .pd__stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    padding-block: 96px 20px;
+    overflow: hidden;
+  }
+  .pd.is-still .pd__stage {
+    position: static;
+    height: auto;
+  }
+  .pd__art {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pd.is-still .pd__art {
+    flex: none;
+    height: 260px;
+  }
+  .pd-dot {
+    fill: var(--sr-night);
+    stroke: var(--sr-cream);
+    stroke-width: 2.5;
+    transition: fill 0.4s var(--ease-out) var(--d);
+  }
+  .pd-ring {
+    stroke: var(--sr-orange);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pd-seek 7s linear infinite;
+    transition: opacity 0.4s;
+  }
+  @keyframes pd-seek {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .pd-plan,
+  .pd-route {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition: stroke-dashoffset 0.9s var(--ease-inout), opacity 0.2s;
+  }
+  .pd-plan {
+    stroke: rgba(var(--sr-white-rgb), 0.42);
+    stroke-width: 1.8;
+  }
+  .pd-route {
+    stroke: var(--sr-orange);
+    stroke-width: 8;
+    filter: drop-shadow(0 0 9px rgba(255, 130, 33, 0.5));
+  }
+  .pd__art:not([data-step="0"]) .pd-ring {
+    opacity: 0;
+  }
+  .pd__art:not([data-step="0"]) .pd-plan,
+  .pd__art:is([data-step="2"], [data-step="3"]) .pd-route:not(.pd-launch),
+  .pd__art[data-step="3"] .pd-launch {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .pd__art:is([data-step="2"], [data-step="3"]) .pd-dot {
+    fill: var(--sr-cream);
+  }
+
+  .pd__steps {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd__step {
+    border-top: 1px solid var(--line-dark);
+  }
+  .pd__step button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 46px;
+    text-align: left;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.025em;
+    color: rgba(var(--sr-white-rgb), 0.62);
+    transition: color var(--dur-fast), font-size 0.4s var(--ease-out);
+  }
+  .pd__num {
+    flex: none;
+    width: 22px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .pd__step.is-past .pd__num,
+  .pd__step.is-on .pd__num {
+    color: var(--sr-orange);
+  }
+  .pd__step.is-on button {
+    font-size: 1.55rem;
+    letter-spacing: -0.04em;
+    color: var(--sr-white);
+  }
+  .pd__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s var(--ease-out);
+  }
+  .pd__body p {
+    overflow: hidden;
+    visibility: hidden;
+    color: var(--muted-dark);
+    font-size: 1rem;
+    line-height: 1.45;
+    transition: visibility 0.45s;
+  }
+  .pd__step.is-on .pd__body,
+  .pd.is-still .pd__body {
+    grid-template-rows: 1fr;
+    padding-bottom: 14px;
+  }
+  .pd__step.is-on .pd__body p,
+  .pd.is-still .pd__body p {
+    visibility: visible;
+  }
+  /* Room for the longest step, so the drawing above holds still as the steps change. */
+  .pd__step.is-on .pd__body p {
+    min-height: 5.8em;
+  }
+  .pd__art:is([data-step="2"], [data-step="3"]) .pd-plan {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-ring {
+    animation: none;
+  }
+}

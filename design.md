@@ -221,6 +221,9 @@ scroll-scrubbing.
 - The first scroll "arms" the page (`html.is-armed`, `src/lib/motion.ts`). From then on content
   below the fold waits to be scrolled into view, animates in once and stays. A link with a `#hash`
   arms it from the start, so the jump lands on the final layout.
+- Because the page grows when it arms and shrinks as pinned scenes fold, an in-page link never scrolls
+  a distance measured at the click. It glides towards the section itself and corrects its course on the
+  way (`aim` / `keepAim` in `src/lib/motion.ts`). The tap also arms the page before the glide sets off. Use a plain `href="#section"` link and it is handled.
 - Nothing is undone on the way back up. `[data-reveal]` elements never fade out again, and every
   scrubbed scene uses `scrubOnce`, which follows the scroll forward only (scrolling up leaves it
   where it got to; landing past it jumps to its finished state). That includes the pinned manifesto
@@ -286,6 +289,41 @@ In-page anchors from other pages go to `/#section`; arriving with a hash skips t
   (Back to Home, Start a Project, popular routes) makes it smile, blush and hop, and the question
   mark disappears.
 - Copy: "This route doesn't go anywhere." + what happened and what to do, never an apology.
+- The companion (below) stands at the bottom right as a second character. This artwork stays as it is.
+
+### Companion: the robot mascot
+
+The white robot with the orange scarf, headphones and backpack. It keeps visitors company; it is never
+placed as a picture in a layout. It uses the original artwork (front, right, back and left views) cut
+into parts and moved like a puppet, with the expressions drawn on the visor. The artwork's own oranges
+are kept; its bubble uses the site's colours and fonts.
+
+| Place | Where it is | What it does |
+| ----- | ----------- | ------------ |
+| Home | Peeks up at the bottom right. In the FAQ (desktop) it stands in the empty left column | Says hello, then one line per section the first time the visitor comes to rest there (name story, services, process, FAQ, final CTA). Also reacts to what the visitor does (below) |
+| 404 | Stands at the bottom right | "Got misplaced?", the seventh-route joke, then offers the way back. Cheers when a way out is hovered or focused |
+| Contact | Stands on the form card's top edge (phones: peeks over it) | Looks at the field in use, greets by first name, points out errors, celebrates a sent brief |
+
+- **Reacting (home):** 25 s in Services, or four disciplines tried on the dial, and it offers to help choose
+  (one of the two per visit). 14 s in Work with nothing opened, and it says the projects open. After closing
+  the first, third and last project it says something different each time. At the bottom of the page it
+  invites them to start, or points back to Work if they got there within 40 s without opening a project. Time
+  only counts while they are looking, and it waits 8 s after any line before remarking on time spent.
+- **Tapping:** one tap answers according to the part touched (head, headphones, scarf, backpack, feet,
+  belly). Quick repeated taps wind it up step by step, ending in lying down and hiding. Each place has
+  its own sequence. Dragging sideways turns it round.
+- **Turning:** there are only four drawings, so it steps round one view at a time: a short hop, eyes
+  leading, a quick sideways blur. Never squash it flat or fade between views.
+- **Nothing is cropped.** Only peeking and hiding take it below an edge. Leave room for the raised arm.
+- **Manners:** each line is said once per visit, and × keeps it quiet for the rest of the visit (it
+  still answers taps). It moves out of the way of the phone's dial wheel, waits while the phone CTA is
+  showing (except after a case study closes, when it stands beside it), never covers a form field, and
+  stands to the left of the project arrows and last card in Work. Not on the legal pages.
+- **Phones:** smaller, and its bubble has no buttons (one CTA at a time).
+- **Reduced motion:** it stands still and only its face and words change.
+- **Cost:** loads after the page has finished (about 11 KB of code, 360 KB of artwork), not at all with
+  data saver on. If any artwork fails to load it doesn't appear.
+- **Voice:** cheeky, helpful, one or two short sentences. All lines are in `src/companion/lines.ts`.
 
 ## 10. Mobile and touch
 
@@ -295,10 +333,14 @@ different form. (The working plan and its history: `docs/mobile-plan.md`.)
 
 **Rules for anything new:**
 
-- One idea per screen. Keep a section to about 1–1.5 phone screens.
+- One idea per screen, and make it fill the screen: the phone should land as hard as the desktop. A
+  section that is only a heading and a list is not finished.
+- No two neighbouring sections share a form (list, deck, pinned drawing, fan…).
 - Vertical scroll drives the story. A sideways swipe may turn a control (the wheel); it never
   hides content off to the side.
-- Pin only where the scroll animation is the content, and never for more than about 1.5 screens.
+- Pin only where the scroll animation is the content, and fold the pin away once it has played
+  (`foldWhenPast`). On touch screens the fold waits until the page is at rest with no finger down.
+  A finished animation never leaves its scroll distance, or a trail of its steps, behind.
   Nothing pins on a phone on its side.
 - Every hover effect has a touch equivalent. No effect may depend on a cursor.
 - A "Start a Project" button is always within reach, but only one is on screen at a time.
@@ -317,7 +359,7 @@ different form. (The working plan and its history: `docs/mobile-plan.md`.)
 CSS can't read custom properties inside `@media`, so stylesheets repeat these exact values. In
 code, use `src/lib/media.ts`: `PHONE`, `COMPACT` (≤ 1024px), `DESKTOP`, `TOUCH`, `LANDSCAPE_PHONE`
 and the `useMedia()` hook. A module that changes *structure* renders a separate variant chosen with
-`useMedia` (for example `Manifesto` → `ManifestoList` / `ManifestoScene`). A module that only
+`useMedia` (for example `Manifesto` → `ManifestoScene`, or `ManifestoList` on a phone on its side). A module that only
 changes *layout* stays in CSS.
 
 ### Sizing
@@ -345,7 +387,9 @@ changes *layout* stays in CSS.
   bottom centre. It steps aside whenever another contact CTA is visible
   (`a.btn[href="/contact/"]`, the last project card or row), the closing CTA section or the footer
   is on screen, or anything marked `data-thumb-clear` is. That attribute is for controls that live
-  at the bottom edge themselves, like the wheel. The menu sheet and dialogs sit above it.
+  at the bottom edge themselves, like the wheel. The menu sheet and dialogs sit above it. It also
+  tucks away while the page is scrolled down, and comes back on scrolling up or after 1.3 s of rest;
+  the mascot ducks with it (`html.is-reading`) unless it is speaking.
 - **Contact "Send brief" bar** (phones): the same pill, shown while the form is on screen and its own
   send button isn't. It hides while a text field is focused, so it never sits over the keyboard.
 
@@ -377,28 +421,28 @@ CTA, then the email and social pills.
 | Opening | Same ribbon sequence. The mark draws at 40% of the screen width (30% of the shorter side on desktop), "Tap to skip", runs 12% faster. Plays once per tab on every device (`?intro` replays it, `?nointro` skips it). | Same as desktop. |
 | Hero | One centred stack: eyebrow, headline, intro line, one CTA, "Explore our work" as a quiet text cue. The ribbon's loop hangs above the copy, between the nav and the eyebrow, and the wave runs along the bottom edge; both shrink on short screens. | Same as desktop, with the ribbon's tail dimmed. |
 | About | Headline and lead. The rest ("More about how we work") opens in a fold that also holds the hero's intro line. | Two columns on tablets. |
-| Name story | The copy is shown in full. A **portrait map** (viewBox 400×660): the brief at the top, five grey routes falling to "Somewhere crowded", the orange sixth route breaking right, looping and landing on the mark. Each route carries one word (SAFE, FAMILIAR…) on the line with a cream halo. **No pin**: the map draws as it scrolls up the screen. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
-| Manifesto | **The reroute list.** All six pairs in one list; each one reroutes (first word in, the route underlines it, U-turns at the edge, underlines the second) as it moves up the screen, and stays. The question sticks only while the pairs scroll, with a night strip above it so passed rows never show through the see-through nav bar. The finale's underline ends on the glowing mark. | Tablet: the pinned scene. On its side: the list, nothing sticky. |
-| What We Do | **The wheel.** The dial sits half off the bottom edge with the pointer at 12 o'clock; only the top third shows (width `min(128vw, 760px, 120svh)`). A sideways swipe turns it: it follows the finger, then snaps (a short flick is one step). Tapping a segment selects it, and auto-advance continues. The tab list is a row of 8 dots, so keyboard and screen-reader users keep it. | Tablets get the wheel too. |
-| Featured projects | **Index + live preview.** A preview window sticks at the top; the titles scroll up beneath it, and the one crossing the line just under the window (62% of the screen) takes over the preview. Tap a title for its case study, which opens as a **bottom sheet** (92dvh, handle on top). Drag it down past 120px, or flick it, to close. | Tablets: preview and list side by side; the case study is the centred dialog. |
-| Sixthroute difference | Three rows with the icon on the left and hairline dividers, no boxes. The background is a static SVG star map (`StarMap`); the WebGL constellation isn't loaded on phones. | Three columns on tablets. |
-| Process | **The route timeline.** One orange line runs down the page and draws with the scroll (its head rides the 62% line); each step's node lights as the line reaches it, and its step art draws in, redrawn for night (orange route, cream points). | Tablets get the timeline too, with larger art. |
-| Proof | Slim rows (icon, title, two-line description, arrow) with dividers, no card boxes. | Two columns on tablets. |
+| Name story | **The stack** (`StoryStack`). Pinned, about 1.9 screens: the five obvious routes drop onto each other as cards (Safe, Familiar, Expected, Copied, Trending), each a deeper maroon tint over cream and a degree or two off straight. The sixth comes up over them and fills the screen in orange: "We take the sixth.", the last lines of the story, and one thick maroon route looping off the edge. Once played it folds to the orange screen. The thumb CTA steps aside. Under 700px tall the number and word share a line. | Tablet: copy above the wide map, pinned as on desktop. On its side: the map fully drawn beside the copy. |
+| Manifesto | **The same pinned scene as desktop**, one pair at a time, with bigger words, a deeper drop between them for the route's U-turn, and shorter beats (32svh each). Once played it folds to one screen showing the finale. The thumb CTA steps aside while it is on screen; the mascot only peeks. | Tablet: the pinned scene. On its side: the reroute list, nothing sticky. |
+| What We Do | **The wheel's own screen.** After the heading, a pinned screen: the discipline on top (title and chips; the sentence that repeats the chips is left out), a row of 8 dots, and the wheel (width `min(150vw, 118svh)`) filling the rest down to the bottom edge, pointer at 12 o'clock. The scroll turns it, one discipline a beat (230svh in all), then it folds to one screen and goes back to turning by itself. A sideways swipe or a tap on a segment still turns it at any time. The dots are the tab list for keyboard and screen readers. | Tablets: the wheel without the pin, half off the bottom edge, turned by swipe and auto-advance. |
+| Featured projects | **The deck** (`ProjectDeck`). One tall picture card per project (almost the full screen), the real screenshots on the project's own colour with the title over the foot. Each holds under the nav while the next slides over it and it eases back. Tap a card for its case study, which opens as a **bottom sheet** (92dvh, handle on top). Drag it down past 120px, or flick it, to close. | Tablets: the index, preview and list side by side; the case study is the centred dialog. |
+| Sixthroute difference | **The tangle** (`OneLine`). Large left-aligned headline, then three orange threads knotted together that leave as one line down the left edge, joining the three points. It draws with the scroll. No WebGL constellation. | Three columns on tablets, with the constellation. |
+| Process | **One drawing** (`ProcessDrawing`). Pinned, 260svh: the same six points are found, planned, routed and launched off the page while the step doing it opens in the list below. Folds to one screen after it has played; tapping a step then goes back to it. | Tablets get the route timeline: one orange line down the page, a node lighting per step. |
+| Proof | **The fan.** Large headline, three real client sites fanned out as phones (they spread as they arrive), and the three links as pills over their feet, titles only. | Two columns on tablets. |
 | FAQ | A two-line heading (the accent sentence becomes a smaller line under it). The first four questions show, then "Show all 8 questions"; the rest stay in the page. "Ask us directly" comes after the list. One answer is open at a time, and all start closed (desktop and tablets open the first). | Single column. |
 | Final CTA | Unchanged. The ribbon field ignores the pointer on touch screens. | Same. |
 | Footer | Link groups as closed accordions (52px headers, orange "+"), Social as a row of round icon buttons. The rising wordmark stays. | Three columns on tablets. |
 | Contact | "What happens next" becomes a three-step strip in the hero, just above the form; the full list is dropped. The "Send brief" bar is described above. Fields carry `autocomplete`, `inputmode` and "next" keyboard hints. | Same as desktop. |
 | 404 | The mascot's eyes follow the last tap and glance somewhere new after a few quiet seconds. | Same. |
 
-Reduced motion: every phone variant shows its finished state. The map is fully drawn, every pair is
+Reduced motion: every phone variant shows its finished state. The stack is laid out with the orange card below it, every pair is
 shown, every timeline node is lit.
 
 ### Performance budget (phones)
 
 - **Hero ribbon:** one static mesh moved in the vertex shader, two draw calls a frame, no Three.js. Pixel
   ratio ≤ 1.75 (2 on desktop).
-- **ThreeUI effects** mount only while near the viewport (`BrandTint`). The constellation is replaced
-  by `StarMap` on phones.
+- **ThreeUI effects** mount only while near the viewport (`BrandTint`). The constellation isn't
+  loaded on phones.
 - **No WebGL2:** the hero shows its copy on plain night; the ribbon is decoration only.
 
 ### Testing on phones
@@ -409,10 +453,11 @@ shown, every timeline node is lit.
 - Anything sticky under the see-through nav bar needs a strip of section colour above it (as in the
   project index and the manifesto), or content scrolled past it shows behind the bar.
 - Every pushed branch builds a Cloudflare preview at
-  `https://<branch>-sixth-route.honeygautam0.workers.dev` (slashes become dashes, e.g.
+  `https://<branch>-sixth-route.sixthroute1.workers.dev` (slashes become dashes, e.g.
   `mobile-redesign`). Open it on a real iPhone and Android phone before merging.
 - Measured length of the phone home page at 390×844: 22.4 screens before the mobile work,
-  13.3 after.
+  13.3 after. The staged versions (stack, manifesto, wheel, deck, drawing) trade some of that back: about
+  25 on the first way down, shorter once the played scenes have folded.
 
 ---
 
@@ -433,9 +478,12 @@ manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ide
 - Logo geometry: `src/brand/logoData.ts`. React mark and lockup: `src/brand/Logo.tsx`.
 - Content: `src/content.ts` (all copy from the brief in one place).
 - Pages: `src/pages/` (`Home`, `Contact`, `NotFound`); form `src/components/BriefForm.tsx`;
-  mascot `src/components/Mascot.tsx`.
+  404 mascot `src/components/Mascot.tsx`.
+- Companion: `src/components/Companion.tsx` loads `src/companion/`: `companion.ts` (behaviour),
+  `lines.ts` (everything it says), `moves.ts` (movements), `puppet.ts` and `face.ts` (drawing).
+  Artwork in `public/mascot/`.
 - Cursor: `src/lib/routeCursor.ts` (mounted from `src/mount.tsx`) and `src/styles/cursor.css`.
-- Phone-only pieces: `ThumbCta.tsx` (thumb button), `StarMap.tsx` (static constellation).
+- Phone-only pieces: `ThumbCta.tsx` (thumb button).
   Phone and tablet module variants live beside their
   desktop versions in the same file (`ManifestoList`, `ProjectIndex`, `ProcessTimeline`, the wheel in
-  `Capabilities`, the portrait map in `BrandIntro`).
+  `Capabilities`), or in their own (`StoryStack.tsx`, the phone name story).

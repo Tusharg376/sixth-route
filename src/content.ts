@@ -48,6 +48,8 @@ export const NAME_STORY = {
   accent: "We take the sixth.",
   body:
     "The safe one, the familiar one, the one everyone expects, the one copied from a competitor, the one chasing this month's trend. They all lead somewhere — usually somewhere already crowded. The sixth route is the one that hasn't been drawn yet. Finding it is the job, and it's where our name comes from.",
+  /** Phones: the end of the story on its own, for the orange card (StoryStack). */
+  close: "The one that hasn't been drawn yet. Finding it is the job, and it's where our name comes from.",
   routes: ["The safe route", "The familiar route", "The expected route", "The copied route", "The trending route"],
   sixth: "The sixth route",
 };

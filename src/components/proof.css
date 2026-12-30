@@ -87,36 +87,61 @@
     gap: 14px;
   }
 }
+/* Phones: three real sites fanned out over the links, which become pills. */
 @media (max-width: 600px) {
+  .proof {
+    padding-top: 88px;
+    overflow: clip;
+  }
   .proof__grid {
     grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .proof__list {
     gap: 0;
   }
+  .proof__title {
+    font-size: clamp(2.6rem, 12.4vw, 3.4rem);
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+  }
+  .proof__body {
+    margin-top: 18px;
+    font-size: 1rem;
+  }
+  .proof__fan {
+    display: grid;
+    justify-items: center;
+    height: 112vw;
+    margin: 14px calc(var(--gutter) * -1) 0;
+    padding-top: 30px;
+    /* The phones run on below and fade out behind the links. */
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 66%, transparent 96%);
+    mask-image: linear-gradient(#000 66%, transparent 96%);
+  }
+  .proof__fan img {
+    grid-area: 1 / 1;
+    width: 54vw;
+    height: auto;
+    padding: 5px;
+    border-radius: 30px;
+    background: #0c0c0e;
+    transform-origin: 50% 90%;
+    box-shadow: 0 30px 60px -20px rgba(var(--sr-night-rgb), 0.5);
+  }
+  .proof__list {
+    position: relative;
+    gap: 10px;
+    margin-top: -72px;
+  }
   .proof__list a {
-    grid-template-columns: 32px minmax(0, 1fr) 36px;
-    padding: 16px 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    border-top: 1px solid var(--line-light);
+    grid-template-columns: minmax(0, 1fr) 44px;
+    min-height: 60px;
+    padding: 8px 8px 8px 24px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 10px 30px rgba(var(--sr-maroon-rgb), 0.12), inset 0 0 0 1px var(--line-light);
   }
-  .proof__list a > svg {
-    width: 32px;
-    height: 32px;
-  }
-  .proof__go {
-    width: 36px;
-    height: 36px;
-  }
-  .proof__text strong {
-    font-size: 1.05rem;
-  }
+  .proof__list a > svg,
   .proof__text span {
-    font-size: 0.9rem;
-    line-height: 1.4;
+    display: none;
   }
 }
 

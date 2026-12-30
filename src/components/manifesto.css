@@ -198,7 +198,43 @@
   }
 }
 
-/* Phone: the reroute list (ManifestoList). No pin; only the question sticks. */
+/* Phone: the same pinned scene, sized for a narrow, tall screen. Shorter beats, bigger words, and a
+   deep drop between the two so the route's U-turn has room to sweep down the screen. */
+@media (max-width: 600px) {
+  .mf2 {
+    height: calc(var(--beats) * 32svh + 100svh);
+  }
+  .mf2.mf2--static {
+    height: auto;
+  }
+  .mf-top {
+    top: clamp(104px, 15svh, 132px);
+  }
+  .mf-q {
+    font-size: 1.6rem;
+  }
+  .mf-pairs {
+    top: 43svh;
+  }
+  .mf-from,
+  .mf-to {
+    font-size: clamp(2rem, 10.6vw, 3.3rem);
+  }
+  .mf-to {
+    margin: 10svh 46px 0 auto;
+  }
+  .mf-finale {
+    top: 24svh;
+  }
+  .mf-create {
+    font-size: clamp(2.6rem, 13vw, 3.8rem);
+  }
+  .mf-closers {
+    flex-direction: column;
+  }
+}
+
+/* Phone on its side: the reroute list (ManifestoList). No pin. */
 .mfl {
   height: auto;
   padding-block: 56px 96px;
