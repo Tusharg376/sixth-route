@@ -3,10 +3,10 @@ const onHome = () => {
   return p === "/" || p.endsWith("/index.html");
 };
 
-/** /work/#services, clicked on /work/, is an in-page link: the smooth scroll only handles those. */
+/** A link to the page it's on is an in-page link, so it glides: to the top, or to its section (/work/#seo on /work/). */
 const here = (href: string) => {
-  const [page, id] = href.split("#");
-  return id && page === window.location.pathname ? `#${id}` : href;
+  const [page, id = "top"] = href.split("#");
+  return page === window.location.pathname ? `#${id}` : href;
 };
 
 /** In-page anchors (#services) only exist on the home page; elsewhere point them at it. */
