@@ -692,6 +692,15 @@
   border-radius: 23px;
 }
 
+/* One picture instead of screens: it fills the frame. */
+.shot--picture {
+  background: var(--sr-maroon);
+}
+.shot--picture img {
+  height: 100%;
+  object-fit: cover;
+}
+
 .case__delivered {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CONTACT_HREF, PROJECTS, PROJECTS_HEAD } from "../content";
 import { gsap, getLenis, prefersReducedMotion, ScrollTrigger } from "../lib/motion";
 import { COMPACT, DESKTOP, PHONE, useMedia } from "../lib/media";
+import { CaseDialog } from "./CaseDialog";
+import { DeckCards } from "./DeckCards";
 import { ProjectVisual } from "./ProjectVisual";
 import { ArrowRight, ArrowUpRight } from "./Icon";
 import "./projects.css";
@@ -15,7 +17,7 @@ export function Projects() {
   return (
     <section id="work" className={`work on-light ${compact ? "work--index" : ""}`} data-nav="light">
       {phone ? <ProjectDeck onOpen={setActive} /> : compact ? <ProjectIndex onOpen={setActive} /> : <ProjectRow onOpen={setActive} />}
-      <CaseDialog active={active} sheet={phone} onClosed={() => setActive(null)} />
+      <CaseDialog project={active === null ? null : PROJECTS[active]} sheet={phone} onClosed={() => setActive(null)} />
     </section>
   );
 }
@@ -33,8 +35,8 @@ function ProjectsHead() {
       </div>
       <div className="work__aside" data-reveal style={{ ["--reveal-delay" as string]: "160ms" }}>
         <p>{PROJECTS_HEAD.body}</p>
-        <a className="text-link" href={CONTACT_HREF}>
-          Start a project <ArrowUpRight />
+        <a className="text-link" href="/work/">
+          See all our work <ArrowUpRight />
         </a>
       </div>
     </header>
@@ -281,54 +283,12 @@ function ProjectIndex({ onOpen }: { onOpen: (i: number) => void }) {
   );
 }
 
-/**
- * Phones: a deck of tall picture cards. Each one holds under the nav while the next slides up over
- * it, so there is always one big picture on screen and never a list to read.
- */
+/** Phones: the deck of tall picture cards. */
 function ProjectDeck({ onOpen }: { onOpen: (i: number) => void }) {
-  const list = useRef<HTMLOListElement>(null);
-
-  // The card being covered eases back a little, which gives the deck its depth.
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const items = Array.from(list.current!.children) as HTMLElement[];
-    const ctx = gsap.context(() => {
-      items.slice(0, -1).forEach((item, i) => {
-        gsap.to(item.firstElementChild, {
-          scale: 0.93,
-          y: -10,
-          ease: "none",
-          scrollTrigger: { trigger: items[i + 1], start: "top bottom", end: "top 92px", scrub: true },
-        });
-      });
-    }, list);
-    return () => ctx.revert();
-  }, []);
-
   return (
     <div className="deck">
       <ProjectsHead />
-      <ol className="deck__list wrap" ref={list}>
-        {PROJECTS.map((p, i) => (
-          <li key={p.title} className="deck__item">
-            <article className="card deck__card">
-              <div className="card__art">
-                <ProjectVisual project={p} />
-              </div>
-              <span className="card__label is-studio">{p.label}</span>
-              <button className="card__hit" onClick={() => onOpen(i)} aria-label={`Open ${p.title} details`} />
-              <span className="card__plus" aria-hidden="true" />
-              <div className="card__meta">
-                <span className="deck__count">
-                  {String(i + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}
-                </span>
-                <h3>{p.title}</h3>
-                <p>{p.disciplines.join(" · ")}</p>
-              </div>
-            </article>
-          </li>
-        ))}
-      </ol>
+      <DeckCards items={PROJECTS} onOpen={(p) => onOpen(PROJECTS.indexOf(p))} />
       <div className="wrap">
         <a href={CONTACT_HREF} className="wx__end">
           <span>Your project could be next.</span>
@@ -338,117 +298,5 @@ function ProjectDeck({ onOpen }: { onOpen: (i: number) => void }) {
         </a>
       </div>
     </div>
-  );
-}
-
-/**
- * The case study. Desktop: a centred dialog. Phones: a bottom sheet that slides up and can be
- * dragged down by its top (handle and artwork) to close.
- */
-function CaseDialog({ active, sheet, onClosed }: { active: number | null; sheet: boolean; onClosed: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const drag = useRef<{ id: number; y: number; dy: number; t: number } | null>(null);
-  const close = () => dialog.current?.close();
-  const p = active !== null ? PROJECTS[active] : null;
-
-  // Choosing a project opens the dialog (and holds the page still behind it).
-  useEffect(() => {
-    const d = dialog.current;
-    if (active === null || !d || d.open) return;
-    d.showModal();
-    getLenis()?.stop();
-  }, [active]);
-
-  const onDown = (e: PointerEvent<HTMLElement>) => {
-    drag.current = { id: e.pointerId, y: e.clientY, dy: 0, t: e.timeStamp };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dialog.current!.style.transition = "none";
-  };
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    const d = drag.current;
-    if (d?.id !== e.pointerId) return;
-    d.dy = Math.max(0, e.clientY - d.y);
-    dialog.current!.style.transform = `translateY(${d.dy}px)`;
-  };
-  const onUp = (e: PointerEvent<HTMLElement>) => {
-    const d = drag.current;
-    const el = dialog.current!;
-    if (d?.id !== e.pointerId) return;
-    drag.current = null;
-    // Far enough, or a quick downward flick: let it go; otherwise spring back.
-    const fling = d.dy / Math.max(e.timeStamp - d.t, 1) > 0.6;
-    el.style.transition = "transform 0.35s var(--ease-out)";
-    if (d.dy > 120 || (fling && d.dy > 30)) {
-      el.style.transform = "translateY(100%)";
-      window.setTimeout(close, 300);
-    } else {
-      el.style.transform = "";
-    }
-  };
-  const grab = sheet ? { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp } : {};
-
-  return (
-    <dialog
-      ref={dialog}
-      className={`case ${sheet ? "case--sheet" : ""}`}
-      onClose={() => {
-        getLenis()?.start();
-        dialog.current?.style.removeProperty("transform");
-        dialog.current?.style.removeProperty("transition");
-        onClosed();
-      }}
-      onClick={(e) => e.target === dialog.current && close()}
-      aria-labelledby="case-title"
-      // Smooth scrolling is stopped while the dialog is open; this lets the dialog itself scroll.
-      data-lenis-prevent
-    >
-      {p && (
-        <div className="case__inner">
-          <div className="case__art" {...grab}>
-            {sheet && <span className="case__grab" aria-hidden="true" />}
-            <ProjectVisual project={p} eager />
-          </div>
-          <div className="case__body">
-            <button className="case__close" onClick={close} aria-label="Close">
-              <span aria-hidden="true">×</span>
-            </button>
-            <span className="card__label is-studio">{p.label}</span>
-            <h3 id="case-title">{p.title}</h3>
-            <ul className="case__tags">
-              {p.disciplines.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-            <dl>
-              <dt>The brief</dt>
-              <dd>{p.challenge}</dd>
-              <dt>What we built</dt>
-              <dd>{p.approach}</dd>
-              <dt>What we delivered</dt>
-              <dd>
-                <ul className="case__delivered">
-                  {p.delivered.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-              </dd>
-            </dl>
-            <div className="case__actions">
-              <a href={CONTACT_HREF} className="btn btn--orange" onClick={close}>
-                <span className="btn__label">Start a similar project</span>
-                <span className="btn__dot">
-                  <ArrowRight />
-                </span>
-              </a>
-              {p.url && (
-                <a className="text-link" href={p.url} target="_blank" rel="noopener">
-                  Visit the live site <ArrowUpRight />
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </dialog>
   );
 }

@@ -79,7 +79,7 @@ export function Nav({ ready, cta = START_PROJECT }: { ready: boolean; cta?: Cta 
 
         <nav className="nav__links" aria-label="Main">
           {NAV_LINKS.slice(1).map((l) => (
-            <a key={l.label} href={to(l.href)}>
+            <a key={l.label} href={to(l.href)} aria-current={l.href === window.location.pathname ? "page" : undefined}>
               {l.label}
             </a>
           ))}

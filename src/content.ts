@@ -3,8 +3,8 @@
 
 export const NAV_LINKS = [
   { label: "Home", href: "#top" },
-  { label: "Services", href: "#services" },
-  { label: "Work", href: "#work" },
+  { label: "Services", href: "/work/#services" },
+  { label: "Work", href: "/work/" },
   { label: "About Us", href: "#about" },
   { label: "FAQ", href: "#faq" },
   { label: "Contact Us", href: "/contact/" },
@@ -88,15 +88,19 @@ export const MANIFESTO_SCENE = {
 
 export type IconName = "spark" | "arrow" | "circles" | "squares" | "layers" | "dots" | "radial" | "plus";
 
-export const CAPABILITIES: { title: string; body: string; icon: IconName }[] = [
-  { title: "Creative & Design", body: "Graphic design, branding, art direction and visual identity.", icon: "spark" },
-  { title: "Marketing & Advertising", body: "Digital marketing, paid ads, campaigns and lead generation.", icon: "arrow" },
-  { title: "Social Media", body: "Social media management, content calendars and platform growth.", icon: "circles" },
-  { title: "Content & Production", body: "Content creation, video editing, photography and production.", icon: "squares" },
-  { title: "3D & Visualization", body: "3D design, CGI, rendering, animation and virtual staging.", icon: "layers" },
-  { title: "Technology & Web", body: "Website design, development, UI/UX and technical solutions.", icon: "dots" },
-  { title: "SEO & Online Presence", body: "SEO, AEO, website optimization and organic visibility.", icon: "radial" },
+/** A discipline's name in addresses (/work/#seo, /work/?show=web) and in each project's `services`. */
+export type ServiceSlug = "creative" | "marketing" | "social" | "content" | "visualization" | "web" | "seo" | "strategy";
+
+export const CAPABILITIES: { slug: ServiceSlug; title: string; body: string; icon: IconName }[] = [
+  { slug: "creative", title: "Creative & Design", body: "Graphic design, branding, art direction and visual identity.", icon: "spark" },
+  { slug: "marketing", title: "Marketing & Advertising", body: "Digital marketing, paid ads, campaigns and lead generation.", icon: "arrow" },
+  { slug: "social", title: "Social Media", body: "Social media management, content calendars and platform growth.", icon: "circles" },
+  { slug: "content", title: "Content & Production", body: "Content creation, video editing, photography and production.", icon: "squares" },
+  { slug: "visualization", title: "3D & Visualization", body: "3D design, CGI, rendering, animation and virtual staging.", icon: "layers" },
+  { slug: "web", title: "Technology & Web", body: "Website design, development, UI/UX and technical solutions.", icon: "dots" },
+  { slug: "seo", title: "SEO & Online Presence", body: "SEO, AEO, website optimization and organic visibility.", icon: "radial" },
   {
+    slug: "strategy",
     title: "Strategy & Creative Innovation",
     body: "Brand strategy, creative concepts, campaign planning and future-facing creative solutions.",
     icon: "plus",
@@ -116,6 +120,12 @@ export type ProjectLabel = "Client project" | "Studio project";
 export type Project = {
   title: string;
   label: ProjectLabel;
+  /**
+   * Which of the eight disciplines this work shows. The Work page builds its filters and the
+   * "projects" links in its services list from these, so tag only what the project really involved.
+   */
+  services: ServiceSlug[];
+  /** Short tags on the card and in the case study. */
   disciplines: string[];
   /** The brief. */
   challenge: string;
@@ -123,14 +133,23 @@ export type Project = {
   approach: string;
   /** What we delivered: four short items, so the case study fits without scrolling. */
   delivered: string[];
-  /**
-   * Real screenshots: public/work/<slug>-desktop.webp and <slug>-phone.webp, shown on the
-   * project's own colour (tint). How they are taken: README.md → "Project screenshots".
-   */
-  shots: { slug: string; tint: string };
   /** The live site, shown as a link in the case study. Leave out when it isn't public. */
   url?: string;
-};
+} & (
+  | {
+      /**
+       * Websites and apps. Real screenshots: public/work/<slug>-desktop.webp and <slug>-phone.webp,
+       * shown on the project's own colour (tint). How they are taken: README.md → "Project screenshots".
+       */
+      shots: { slug: string; tint: string };
+      picture?: undefined;
+    }
+  | {
+      /** Everything else (a brand, a render, a campaign): one picture that fills the frame. */
+      picture: { src: string; alt: string };
+      shots?: undefined;
+    }
+);
 
 // Client work first, then the studio's own. Never say who owns a client project, and give no
 // usage figures (users, clubs, bookings and the like). Clients have agreed to be shown.
@@ -138,6 +157,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Scorefast",
     label: "Client project",
+    services: ["web"],
     disciplines: ["Product design", "Web app", "Realtime"],
     challenge:
       "Clubs still score badminton, table tennis and volleyball on flip-cards. They wanted a live scoreboard any phone could run, with no app to install.",
@@ -155,6 +175,7 @@ export const PROJECTS: Project[] = [
   {
     title: "NextProblems",
     label: "Client project",
+    services: ["web"],
     disciplines: ["Product design", "AI research", "Web design"],
     challenge:
       "AI made building easy, so the hard part is knowing what to build. Builders needed a way to spot the problems that are about to matter.",
@@ -172,6 +193,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Westcoast Accounting",
     label: "Client project",
+    services: ["web"],
     disciplines: ["Web design", "3D & interaction", "Web development"],
     challenge:
       "An accounting firm in Surrey, BC wanted a website that stood apart from look-alike competitors, with an inquiry form always within reach.",
@@ -189,6 +211,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Sangam Wellness & Yoga",
     label: "Client project",
+    services: ["web"],
     disciplines: ["Web design", "Online booking", "English & Hindi"],
     challenge:
       "A yoga and wellness centre needed a website that sells its retreats and takes bookings, in both English and Hindi.",
@@ -206,6 +229,7 @@ export const PROJECTS: Project[] = [
   {
     title: "LogiqAI",
     label: "Client project",
+    services: ["web"],
     disciplines: ["Algo trading", "AI", "Web app"],
     challenge:
       "A client wanted a private algo-trading platform, built for his own use, that brings research, decisions and trades into one place.",
@@ -222,6 +246,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Sixth Route brand & website",
     label: "Studio project",
+    services: ["web"],
     disciplines: ["Brand identity", "Web design", "3D & motion"],
     challenge:
       "Our own brand had to hold creative, marketing and technology under one roof, and our website had to prove it rather than claim it.",
@@ -242,6 +267,40 @@ export const PROJECTS_HEAD = {
   headline: "Ideas in action.",
   body:
     "A selection of projects exploring creative thinking, strategic problem-solving, and digital execution. Each one offers a closer look at the thinking, process, and craft behind the work.",
+};
+
+/** The Work page (/work/): the projects, then every service with the work that shows it. */
+export const WORK_PAGE = {
+  eyebrow: "Work & Services",
+  headline: "One studio.",
+  accent: "Every side of the work.",
+  body: "Brands, websites, 3D, campaigns and search, made by one team. See what we've built, then what we can build for you.",
+  primary: "See the work",
+  secondary: "Our services",
+  work: {
+    eyebrow: "Selected work",
+    headline: "What we've made so far.",
+    body: "Open any project for the brief, what we built and what we delivered.",
+  },
+  services: {
+    eyebrow: "What we do",
+    headline: ["Eight disciplines.", "One team."],
+    body: "Pick one to see the work behind it, or to ask us what we'd do with yours.",
+  },
+  hire: {
+    eyebrow: "Ways to work with us",
+    headline: "Come for one thing. Or the whole route.",
+    ways: [
+      {
+        title: "One discipline",
+        body: "A brand identity, a website, a campaign or a 3D render. Bring us a single requirement and we'll take it from brief to finished work.",
+      },
+      {
+        title: "Several, joined up",
+        body: "Strategy, design, content and technology run as one project, with one point of contact and one direction.",
+      },
+    ],
+  },
 };
 
 export const WHY = {
@@ -287,9 +346,9 @@ export const PROOF = {
   headline: "The Work Speaks for Itself.",
   body: "Explore how we approach creative challenges, connect disciplines, and turn ideas into considered solutions.",
   items: [
-    { title: "Selected projects", body: "Client work we have designed, built and launched.", href: "#work", icon: "squares" as IconName },
+    { title: "Selected projects", body: "Client work we have designed, built and launched.", href: "/work/", icon: "squares" as IconName },
     { title: "Behind the work", body: "The challenge, approach, and design decisions behind each project.", href: "#work", icon: "spark" as IconName },
-    { title: "Our capabilities", body: "Relevant examples of design, marketing, content, and technology work.", href: "#services", icon: "layers" as IconName },
+    { title: "Our capabilities", body: "Relevant examples of design, marketing, content, and technology work.", href: "/work/#services", icon: "layers" as IconName },
   ],
 };
 
@@ -349,8 +408,8 @@ export const FOOTER = {
       title: "Main Pages",
       links: [
         { label: "Home", href: "#top" },
-        { label: "Services", href: "#services" },
-        { label: "Work", href: "#work" },
+        { label: "Services", href: "/work/#services" },
+        { label: "Work", href: "/work/" },
         { label: "About", href: "#about" },
         { label: "FAQ", href: "#faq" },
         { label: "Contact", href: "/contact/" },
@@ -359,12 +418,12 @@ export const FOOTER = {
     {
       title: "Services",
       links: [
-        { label: "Creative & Design", href: "#services" },
-        { label: "Marketing & Advertising", href: "#services" },
-        { label: "Social Media", href: "#services" },
-        { label: "3D & Visualization", href: "#services" },
-        { label: "Technology & Web", href: "#services" },
-        { label: "SEO & Online Presence", href: "#services" },
+        { label: "Creative & Design", href: "/work/#creative" },
+        { label: "Marketing & Advertising", href: "/work/#marketing" },
+        { label: "Social Media", href: "/work/#social" },
+        { label: "3D & Visualization", href: "/work/#visualization" },
+        { label: "Technology & Web", href: "/work/#web" },
+        { label: "SEO & Online Presence", href: "/work/#seo" },
       ],
     },
     {
@@ -413,8 +472,8 @@ export const NOT_FOUND = {
   headline: "This route doesn't go anywhere.",
   body: "The link may be broken, or the page may have moved. Pick a route below to get back on track.",
   links: [
-    { label: "Services", href: "/#services" },
-    { label: "Work", href: "/#work" },
+    { label: "Services", href: "/work/#services" },
+    { label: "Work", href: "/work/" },
     { label: "About", href: "/#about" },
     { label: "FAQ", href: "/#faq" },
     { label: "Contact", href: "/contact/" },

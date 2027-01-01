@@ -212,6 +212,16 @@ function keepAim(l: Lenis) {
   else if (Math.abs(pageTop(glide.target) - glide.at) > 1) aim(l, glide);
 }
 
+/** Glides to an element (null: the top), landing below the fixed nav. In-page links do this by themselves. */
+export function glideTo(target: HTMLElement | null, onArrive?: () => void) {
+  if (!lenis) return target ? target.scrollIntoView() : window.scrollTo(0, 0);
+  // The first scroll would grow the page a frame or more into the glide, and on a slow phone
+  // that can be after it has already landed. Grow it now, before setting off.
+  arm();
+  glide = { target, offset: target ? -96 : 0, at: 0, startedAt: gsap.ticker.time, onArrive };
+  aim(lenis, glide);
+}
+
 /** Smooth scrolling (Lenis) wired into GSAP's ticker so ScrollTrigger stays in sync. */
 export function useSmoothScroll() {
   useEffect(() => {
@@ -234,21 +244,9 @@ export function useSmoothScroll() {
       const target = id === "#top" ? 0 : document.querySelector<HTMLElement>(id);
       if (target === null) return;
       e.preventDefault();
-      if (!lenis) return;
-      // The first scroll would grow the page a frame or more into the glide, and on a slow phone
-      // that can be after it has already landed. Grow it now, before setting off.
-      arm();
-      // Land below the fixed nav; forms get focus once the scroll settles.
-      glide = {
-        target: target || null,
-        offset: target ? -96 : 0,
-        at: 0,
-        startedAt: gsap.ticker.time,
-        onArrive: () => {
-          if (target instanceof HTMLFormElement) target.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
-        },
-      };
-      aim(lenis, glide);
+      glideTo(target || null, () => {
+        if (target instanceof HTMLFormElement) target.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
+      });
     };
     document.addEventListener("click", onClick);
     return () => {
