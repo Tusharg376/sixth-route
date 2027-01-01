@@ -32,7 +32,7 @@ function ProofFan() {
         <img
           key={slug}
           src={`/work/${slug}-phone.webp`}
-          alt={`${PROJECTS.find((p) => p.shots.slug === slug)?.title}, phone view`}
+          alt={`${PROJECTS.find((p) => p.shots?.slug === slug)?.title}, phone view`}
           width={720}
           height={1558}
           loading="lazy"

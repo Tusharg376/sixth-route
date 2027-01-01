@@ -108,6 +108,18 @@ Process (sticky staircase) · The Work Speaks for Itself · FAQ · Final CTA (Th
 - Build the Privacy Policy and Terms of Service pages (footer links point at `/privacy`, `/terms`).
 - Fonts load from Google Fonts; self-host them if offline/privacy requirements apply.
 
+## Adding a project
+
+Add an entry to `PROJECTS` in `src/content.ts`. It appears on the home page and on `/work/`.
+
+- `services` decides where it shows on the Work page: `creative`, `marketing`, `social`, `content`,
+  `visualization`, `web`, `seo`, `strategy`. Use as many as the project really involved. The first
+  project in a discipline adds its filter and its "1 project" link by itself.
+- A website or app uses `shots` (two screenshots, see below). Anything else (a brand, a render, a
+  campaign) uses `picture: { src: "/work/<name>.webp", alt: "…" }`: one image, 2000px wide or more, with
+  the subject near the middle, because it is cropped to wide and tall frames.
+- Order matters: the Work page shows the first six before "Show all", so mix the disciplines there.
+
 ## Project screenshots
 
 The Work cards show real screenshots from `public/work/`: `<slug>-desktop.webp` (1440×900 at 1.5×,

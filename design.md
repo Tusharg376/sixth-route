@@ -256,7 +256,7 @@ Use the proof-based "The Work Speaks for Itself" block instead.
 
 ## 9. Pages
 
-Multi-page site (Vite): `index.html` (landing), `contact/index.html` (`/contact/`), `404.html`
+Multi-page site (Vite): `index.html` (landing), `work/index.html` (`/work/`), `contact/index.html` (`/contact/`), `404.html`
 (served by static hosts for unknown routes). All pages share the nav, footer and these tokens.
 In-page anchors from other pages go to `/#section`; arriving with a hash skips the opening animation.
 
@@ -277,6 +277,28 @@ In-page anchors from other pages go to `/#section`; arriving with a hash skips t
   digits, optional leading "+") and reaches the team in the brief email as `Phone:`.
 - Submit: posts JSON to `VITE_FORM_ENDPOINT` when set; otherwise opens the visitor's email app
   with the brief pre-filled, and says so honestly in the success state.
+
+### Work & Services (`/work/`)
+
+One page for what we do and the work that shows it. `src/pages/Work.tsx`, copy in `WORK_PAGE`.
+
+- **Hero: the wall.** The eight disciplines as brand-pattern tiles (icon and name) between four plain
+  pattern tiles, which take a slow quarter turn now and then. A tile goes to its service further down,
+  and that row lights up for a moment. Each discipline keeps its tile colour down the page (`TONES`).
+- **Work: the gallery.** Filters, then a wide card, pairs that lean left and right in turn (7/5, 5/7), and
+  wide again. A project left without a partner takes the full width, so no filter leaves a hole. The name
+  and tags sit under the picture, never on it. Six show first, then "Show all N projects". Cards open the
+  same case study as on the home page. `/work/?show=<service>#work` opens on a filter.
+- **Never an empty shelf.** A discipline joins the filters when one project is tagged with it
+  (`services` in `PROJECTS`). While all the work is from one discipline, its name stands alone as a
+  label, with no "All work" and nothing to press. Until a discipline has work, its row in the services
+  list says "Ask us about it"; after that it shows small pictures and "N projects", which filters the
+  gallery. Never publish sample projects.
+- **Services: the ledger.** Eight full-width rows on night; orange fills a row from the left on hover.
+- **Ways to work with us:** one tile beside all eight joined up.
+- **Phones:** the filters become one dark "Show" picker (the phone's own list), the gallery is the home
+  page's deck (`DeckCards`), and each service is a poster-size tile in its wall colour. Tablets: two
+  tiles across.
 
 ### 404 + mascot "Route"
 
@@ -301,6 +323,7 @@ are kept; its bubble uses the site's colours and fonts.
 | Place | Where it is | What it does |
 | ----- | ----------- | ------------ |
 | Home | Peeks up at the bottom right. In the FAQ (desktop) it stands in the empty left column | Says hello, then one line per section the first time the visitor comes to rest there (name story, services, process, FAQ, final CTA). Also reacts to what the visitor does (below) |
+| Work | As on the home page | The same greetings and reactions: services, projects, the end of the page |
 | 404 | Stands at the bottom right | "Got misplaced?", the seventh-route joke, then offers the way back. Cheers when a way out is hovered or focused |
 | Contact | Stands on the form card's top edge (phones: peeks over it) | Looks at the field in use, greets by first name, points out errors, celebrates a sent brief |
 
@@ -477,7 +500,7 @@ manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ide
 - Layout tiers and device checks: `src/lib/media.ts` (`useMedia`, `prefersLowPower`).
 - Logo geometry: `src/brand/logoData.ts`. React mark and lockup: `src/brand/Logo.tsx`.
 - Content: `src/content.ts` (all copy from the brief in one place).
-- Pages: `src/pages/` (`Home`, `Contact`, `NotFound`); form `src/components/BriefForm.tsx`;
+- Pages: `src/pages/` (`Home`, `Work`, `Contact`, `NotFound`); form `src/components/BriefForm.tsx`;
   404 mascot `src/components/Mascot.tsx`.
 - Companion: `src/components/Companion.tsx` loads `src/companion/`: `companion.ts` (behaviour),
   `lines.ts` (everything it says), `moves.ts` (movements), `puppet.ts` and `face.ts` (drawing).
