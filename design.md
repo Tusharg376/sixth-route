@@ -418,7 +418,7 @@ changes *layout* stays in CSS.
 
 ### Menu (compact screens)
 
-Full-screen night sheet: numbered links `01`–`06` (Montserrat 700, line-height 1.15), the orange
+Full-screen night sheet: numbered links `01`–`05` (Montserrat 700, line-height 1.15), the orange
 CTA, then the email and social pills.
 
 - On phones the social links are round 44px icon buttons (Instagram, LinkedIn, Behance, X, WhatsApp) here, in
@@ -486,7 +486,7 @@ shown, every timeline node is lit.
 
 ## 11. Landing page map
 
-1. Loader → 2. Nav (logo, Home, Services, Work, About, FAQ, Contact, "Start a Project") →
+1. Loader → 2. Nav (logo, Services, About, FAQ, Contact, "Start a Project") →
 3. Hero ("The future doesn't follow a route. It creates one.") → 4. Brand intro + name story +
 manifesto → 5. Capabilities (eight disciplines) → 6. Featured projects ("Ideas in action.") →
 7. The Sixthroute difference ("Less juggling. More connected thinking.") → 8. Process (4 sticky cards) →
