@@ -3,7 +3,7 @@
 
 export const NAV_LINKS = [
   { label: "Home", href: "#top" },
-  { label: "Services", href: "/work/#services" },
+  { label: "Services", href: "/work/#top" },
   { label: "Work", href: "/work/" },
   { label: "About Us", href: "#about" },
   { label: "FAQ", href: "#faq" },
@@ -348,7 +348,7 @@ export const PROOF = {
   items: [
     { title: "Selected projects", body: "Client work we have designed, built and launched.", href: "/work/", icon: "squares" as IconName },
     { title: "Behind the work", body: "The challenge, approach, and design decisions behind each project.", href: "#work", icon: "spark" as IconName },
-    { title: "Our capabilities", body: "Relevant examples of design, marketing, content, and technology work.", href: "/work/#services", icon: "layers" as IconName },
+    { title: "Our capabilities", body: "Relevant examples of design, marketing, content, and technology work.", href: "/work/#top", icon: "layers" as IconName },
   ],
 };
 
@@ -408,7 +408,7 @@ export const FOOTER = {
       title: "Main Pages",
       links: [
         { label: "Home", href: "#top" },
-        { label: "Services", href: "/work/#services" },
+        { label: "Services", href: "/work/#top" },
         { label: "Work", href: "/work/" },
         { label: "About", href: "#about" },
         { label: "FAQ", href: "#faq" },
@@ -472,7 +472,7 @@ export const NOT_FOUND = {
   headline: "This route doesn't go anywhere.",
   body: "The link may be broken, or the page may have moved. Pick a route below to get back on track.",
   links: [
-    { label: "Services", href: "/work/#services" },
+    { label: "Services", href: "/work/#top" },
     { label: "Work", href: "/work/" },
     { label: "About", href: "/#about" },
     { label: "FAQ", href: "/#faq" },
