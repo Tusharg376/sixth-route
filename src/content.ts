@@ -223,7 +223,7 @@ export const PROJECTS: Project[] = [
       "Workshop video gallery",
     ],
     shots: { slug: "sangam", tint: "#1B3A2A" },
-    // No link until the site moves to its own domain: the client will supply it. Don't link the temporary address.
+    url: "https://sangamwellnessandyoga.com",
   },
   {
     title: "LogiqAI",

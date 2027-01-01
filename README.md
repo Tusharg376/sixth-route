@@ -100,8 +100,6 @@ Process (sticky staircase) · The Work Speaks for Itself · FAQ · Final CTA (Th
 
 ## Before launch
 
-- When Sangam moves to its own domain, add it as that project's `url` in content.ts (until then
-  the case study has no link, on purpose).
 - Confirm the "Why Sixth Route" name story copy with the client.
 - Confirm the social profile URLs and Resend delivery settings. The public contact email is
   `EMAIL` in content.ts (`contact@sixthroute.com`).
